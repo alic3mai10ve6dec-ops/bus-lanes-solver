@@ -1,8 +1,8 @@
-import "./fixtures/pcb-snapshot"
+import "bun-match-svg"
 import { expect, test } from "bun:test"
 import { BusLanesSolver } from "../lib"
 import {
-  getDdrLengthOnlyPairsCircuit,
+  getDdrLengthOnlyPairsSvg,
   loadDdrLengthOnlyPairs,
 } from "./fixtures/ddr-length-only-pairs"
 
@@ -25,23 +25,10 @@ test("reproduces blocked DDR tuning beside length-only pairs", async (): Promise
   )
   expect(fixture).toEqual(original)
   await expect(
-    getDdrLengthOnlyPairsCircuit({
+    getDdrLengthOnlyPairsSvg({
       fixture,
       traces,
       caption: "50 DDR paths connected; length tuning blocked",
     }),
-  ).toMatchPcbSnapshot({
-    testPath: import.meta.path,
-    svgOptions: {
-      backgroundColor: "white",
-      width: 1400,
-      height: 1000,
-      viewport: { minX: -5, maxX: 22, minY: -8, maxY: 10 },
-      shouldDrawErrors: false,
-      shouldDrawRatsNest: false,
-      showErrorsInTextOverlay: false,
-      showSolderMask: false,
-      showSolderPaste: false,
-    },
-  })
+  ).toMatchSvgSnapshot(import.meta.path, "pcb")
 }, 240000)
