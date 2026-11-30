@@ -577,392 +577,392 @@
   <path fill="none" stroke="#c83434" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.614815" d="m313.185185 665.925978 42.18143 42.18143M355.366615 708.107407h344.011163M699.377778 708.107407 803.21111 604.274074M803.211111 604.274074h154.596296M957.807407 604.274074l29.996297-29.996296M987.803704 574.277778v-76.325926M987.803704 497.951852l-36.840741-36.84074" class="pcb-trace" data-pcb-layer="top" data-type="pcb_trace" shape-rendering="crispEdges"/>
   <path fill="none" stroke="#c83434" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.274074" d="m520.592593 251.111163-12.962963-12.963015M1179.111111 274.444444l-20.74074-20.74074M416.888889 665.925978l12.962963 12.96291M1096.148148 855.185185l20.74074-20.74074M468.74074 302.963015l12.962964 12.96291M1179.111111 315.925926l-20.74074-20.74074M468.74074 354.814867l12.962964 12.96291M1179.111111 398.888889l-20.74074-20.74074M494.666667 536.296348l12.962963 12.962911M1220.592593 481.851852l-20.740741-20.74074M416.888889 614.074126l12.962963-12.963015M1137.62963 772.222222l-20.740741-20.74074M416.888889 588.1482l12.962963-12.963015M1179.111111 772.222222l-20.74074-20.74074M287.25926 665.925978l-12.962964 12.96291M1179.111111 232.962963l-20.74074-20.74074" class="pcb-trace" data-pcb-layer="top" data-type="pcb_trace" shape-rendering="crispEdges"/>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="296.164944" cy="713.849595" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="296.164944" cy="713.849595" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="296.164944" cy="713.849595" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="296.164944" cy="713.849595" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="683.814867" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="683.814867" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="683.814867" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="683.814867" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="845.703704" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="845.703704" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="845.703704" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="845.703704" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="845.703704" cy="689.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="845.703704" cy="689.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="845.703704" cy="689.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="845.703704" cy="689.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="845.703704" cy="564.814815" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="845.703704" cy="564.814815" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="845.703704" cy="564.814815" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="845.703704" cy="564.814815" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="888.740741" cy="481.851852" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="888.740741" cy="481.851852" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="888.740741" cy="481.851852" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="888.740741" cy="481.851852" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="564.814815" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="564.814815" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="564.814815" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="564.814815" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="367.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="367.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="367.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="367.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="888.740741" cy="357.407407" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="888.740741" cy="357.407407" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="888.740741" cy="357.407407" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="888.740741" cy="357.407407" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="549.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="549.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="549.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="549.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="888.740741" cy="564.814815" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="888.740741" cy="564.814815" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="888.740741" cy="564.814815" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="888.740741" cy="564.814815" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="341.851852" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="341.851852" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="341.851852" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="341.851852" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="357.407407" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="357.407407" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="357.407407" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="357.407407" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="549.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="549.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="549.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="549.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="564.814815" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="564.814815" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="564.814815" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="564.814815" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="393.703704" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="393.703704" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="393.703704" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="393.703704" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="440.37037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="440.37037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="440.37037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="440.37037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="678.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="678.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="678.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="678.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="847.259259" cy="481.851852" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="847.259259" cy="481.851852" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="847.259259" cy="481.851852" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="847.259259" cy="481.851852" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="290" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="290" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="290" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="290" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="274.444444" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="274.444444" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="274.444444" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="274.444444" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="212.222222" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="212.222222" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="212.222222" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="212.222222" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="232.962963" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="232.962963" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="232.962963" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="232.962963" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="647.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="647.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="647.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="647.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="367.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="367.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="367.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="367.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="357.407407" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="357.407407" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="357.407407" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="357.407407" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="264.074074" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="264.074074" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="264.074074" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="264.074074" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="274.444444" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="274.444444" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="274.444444" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="274.444444" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="601.111111" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="601.111111" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="601.111111" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="601.111111" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="647.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="647.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="647.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="647.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="429.851852" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="429.851852" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="730.740741" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="730.740741" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="730.740741" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="730.740741" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="403.925926" cy="601.111111" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="403.925926" cy="601.111111" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="403.925926" cy="601.111111" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="403.925926" cy="601.111111" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="772.222222" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="772.222222" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="772.222222" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="772.222222" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="403.925926" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="403.925926" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="403.925926" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="403.925926" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="689.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="689.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="689.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="689.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="403.925926" cy="678.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="403.925926" cy="678.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="403.925926" cy="678.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="403.925926" cy="678.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="772.222222" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="772.222222" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="772.222222" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="772.222222" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="606.296296" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="606.296296" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="606.296296" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="606.296296" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="367.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="367.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="367.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="367.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="398.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="398.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="398.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="398.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="601.111111" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="601.111111" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="601.111111" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="601.111111" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="564.814815" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="564.814815" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="564.814815" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="564.814815" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="378" cy="601.111111" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="378" cy="601.111111" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="378" cy="601.111111" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="378" cy="601.111111" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="930.222222" cy="813.703704" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="930.222222" cy="813.703704" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="813.703704" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="930.222222" cy="813.703704" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="601.111111" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="601.111111" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="601.111111" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="601.111111" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="647.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="647.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="647.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="647.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="523.333333" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="523.333333" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="523.333333" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="523.333333" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="440.37037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="440.37037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="440.37037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="440.37037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="652.962963" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="652.962963" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="652.962963" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="652.962963" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="606.296296" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="606.296296" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="606.296296" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="606.296296" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="378" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="378" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="378" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="378" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="813.703704" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="813.703704" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="813.703704" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="813.703704" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="290" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="290" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="290" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="290" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="357.407407" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="357.407407" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="357.407407" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="357.407407" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="559.481481" cy="523.333333" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="559.481481" cy="523.333333" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="523.333333" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="559.481481" cy="523.333333" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="440.37037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="440.37037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="440.37037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="440.37037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="523.333333" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="523.333333" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="523.333333" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="523.333333" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="523.333333" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="523.333333" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="523.333333" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="523.333333" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="652.962963" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="652.962963" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="652.962963" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="652.962963" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="689.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="689.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="689.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="689.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="357.407407" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="357.407407" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="357.407407" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="357.407407" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="533.555556" cy="652.962963" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="533.555556" cy="652.962963" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="652.962963" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="533.555556" cy="652.962963" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="647.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="647.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="647.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="647.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="678.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="678.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="678.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="678.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="855.185185" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="855.185185" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="855.185185" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="855.185185" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="212.222222" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="212.222222" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="212.222222" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="212.222222" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="232.962963" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="232.962963" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="232.962963" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="232.962963" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="290" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="290" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="290" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="290" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="549.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="549.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="549.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="549.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="481.851852" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="481.851852" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="481.851852" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="481.851852" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="352.074074" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="352.074074" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="352.074074" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="352.074074" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="971.703704" cy="855.185185" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="971.703704" cy="855.185185" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="855.185185" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="971.703704" cy="855.185185" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="627.037037" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="627.037037" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="627.037037" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="627.037037" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="730.740741" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="730.740741" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="730.740741" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="730.740741" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="238.148148" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="238.148148" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="238.148148" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="238.148148" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="274.444444" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="274.444444" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="274.444444" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="274.444444" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="429.851852" cy="678.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="429.851852" cy="678.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="678.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="678.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1096.148148" cy="855.185185" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1096.148148" cy="855.185185" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1096.148148" cy="855.185185" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1096.148148" cy="855.185185" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="315.925926" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="315.925926" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="315.925926" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="315.925926" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="481.703704" cy="367.777778" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="481.703704" cy="367.777778" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="367.777778" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="481.703704" cy="367.777778" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="398.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="398.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="398.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="398.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="507.62963" cy="549.259259" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="507.62963" cy="549.259259" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="549.259259" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="507.62963" cy="549.259259" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1220.592593" cy="481.851852" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1220.592593" cy="481.851852" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1220.592593" cy="481.851852" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1220.592593" cy="481.851852" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="429.851852" cy="601.111111" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="429.851852" cy="601.111111" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="601.111111" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="601.111111" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1137.62963" cy="772.222222" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1137.62963" cy="772.222222" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="772.222222" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1137.62963" cy="772.222222" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="429.851852" cy="575.185185" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="429.851852" cy="575.185185" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="575.185185" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="429.851852" cy="575.185185" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="772.222222" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="772.222222" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="772.222222" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="772.222222" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="274.296296" cy="678.888889" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="274.296296" cy="678.888889" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="274.296296" cy="678.888889" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="274.296296" cy="678.888889" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <g data-pcb-layer="through" data-type="pcb_via">
-    <circle cx="1179.111111" cy="232.962963" r="15.555556" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
-    <circle cx="1179.111111" cy="232.962963" r="7.777778" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="232.962963" r="7.259259" fill="#c83434" class="pcb-hole-outer" data-pcb-layer="top" data-type="pcb_via"/>
+    <circle cx="1179.111111" cy="232.962963" r="3.888889" fill="#ff26e2" class="pcb-hole-inner" data-pcb-layer="drill" data-type="pcb_via"/>
   </g>
   <text x="725.925926" y="85.185185" fill="#5994dc" class="pcb-note-text" data-pcb-layer="overlay" data-pcb-note-text-id="routing_status" data-type="pcb_note_text" dominant-baseline="central" font-family="TscircuitAlphabet" font-size="23.333333" text-anchor="middle">50 DDR paths connected; length tuning blocked</text>
   <style>
