@@ -437,7 +437,10 @@ export function tuneSmoothLengths(
     } else if (
       !changed &&
       !allowClearanceBends &&
-      !input.differentialPairs?.length &&
+      !input.differentialPairs?.some(
+        (pair) =>
+          pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
+      ) &&
       !input.traces?.some((trace) => trace.coupledSection) &&
       !traces.some((trace) => trace.coupledSection)
     ) {
