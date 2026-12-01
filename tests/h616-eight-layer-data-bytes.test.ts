@@ -6,7 +6,7 @@ import { BusLanesPipelineSolver, type SimpleRouteJson } from "../lib"
 import { expectCompletedRouting } from "./fixtures/expect-completed-routing"
 import { expectEightLayerDdrSnapshot } from "./fixtures/expect-eight-layer-ddr-snapshot"
 
-test.failing("matches both H616 data bytes on eight layers", async (): Promise<void> => {
+test("matches both H616 data bytes on eight layers", async (): Promise<void> => {
   const { input, circuit } = JSON.parse(
     gunzipSync(
       readFileSync(

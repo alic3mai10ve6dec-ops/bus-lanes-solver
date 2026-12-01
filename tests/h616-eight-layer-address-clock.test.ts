@@ -10,7 +10,7 @@ import {
 import { expectCompletedRoutingWithSuppliedCopper } from "./fixtures/expect-completed-routing"
 import { expectEightLayerDdrSnapshot } from "./fixtures/expect-eight-layer-ddr-snapshot"
 
-test.failing("matches H616 address, control and clock on eight layers", async (): Promise<void> => {
+test("matches H616 address, control and clock on eight layers", async (): Promise<void> => {
   const { input, fixedConnections, circuit } = JSON.parse(
     gunzipSync(
       readFileSync(
