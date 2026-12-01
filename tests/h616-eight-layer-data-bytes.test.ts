@@ -76,10 +76,9 @@ test("matches both H616 data bytes on eight layers", async (): Promise<void> => 
     expect(legLayers).toHaveLength(2)
     for (const layer of legLayers) expect(layer).toMatch(/^[^+]+$/)
   }
-  // Reproduction: a strobe pair has its legs on different layers, and a
-  // byte reaches its bound only within the comparison tolerance.
-  expect(
-    strobePairLayers.some(([positive, negative]) => positive !== negative),
-  ).toBe(true)
-  expect(bytesInsideBound).toContain("no")
+  // Both legs of a strobe pair travel on the same layer, and a byte stays
+  // inside its bound without relying on a comparison tolerance.
+  for (const [positiveLayers, negativeLayers] of strobePairLayers)
+    expect(positiveLayers).toBe(negativeLayers)
+  expect(bytesInsideBound).toEqual(["yes", "yes"])
 }, 900_000)
