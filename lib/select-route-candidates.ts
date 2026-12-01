@@ -35,6 +35,7 @@ class CandidateConflicts {
 }
 
 type Candidate = {
+  unit: string
   traces: Trace[]
   key: string
   length: number
@@ -57,10 +58,23 @@ export class RouteCandidatePool {
   private routeSignatures = new WeakMap<Trace["route"], string>()
   private revision = 0
   private selection?: { revision: number; key: string; result: Trace[] | null }
+  /** Units that must be selected on the same single layer, both ways. */
+  private sameLayerPartners = new Map<string, string>()
   constructor(
     private clearance: number,
     private limit = 120,
   ) {}
+
+  /**
+   * Select the two units only on one shared layer, for the legs of a pair
+   * that is matched by length but routed as two separate lanes.
+   */
+  keepOnOneLayer(first: string, second: string) {
+    this.sameLayerPartners.set(first, second)
+    this.sameLayerPartners.set(second, first)
+    this.assignments.clear()
+    this.revision++
+  }
 
   add(unit: string, traces: Trace[]) {
     const pool = this.pools.get(unit) ?? []
@@ -82,6 +96,7 @@ export class RouteCandidatePool {
     if (signatures.has(signature)) return
     const lengths = traces.map((trace) => length(trace.route))
     const candidate = {
+      unit,
       traces,
       key: signature,
       length: lengths.reduce((sum, value) => sum + value, 0),
@@ -177,6 +192,11 @@ export class RouteCandidatePool {
 
   private collides(a: Candidate, b: Candidate): boolean {
     if (
+      this.sameLayerPartners.get(a.unit) === b.unit &&
+      a.singleLayer !== b.singleLayer
+    )
+      return true
+    if (
       a.singleLayer !== undefined &&
       b.singleLayer !== undefined &&
       a.singleLayer !== b.singleLayer
@@ -243,7 +263,13 @@ export class RouteCandidatePool {
       pending.delete(component[0])
       for (let j = 0; j < component.length; j++)
         for (const i of pending) {
-          if (![...layers[i]].some((layer) => layers[component[j]].has(layer)))
+          const partners =
+            this.sameLayerPartners.get(domains[i]![0]!.unit) ===
+            domains[component[j]!]![0]!.unit
+          if (
+            !partners &&
+            ![...layers[i]].some((layer) => layers[component[j]].has(layer))
+          )
             continue
           pending.delete(i)
           component.push(i)

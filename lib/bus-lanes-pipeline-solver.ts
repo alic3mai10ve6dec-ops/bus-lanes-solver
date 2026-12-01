@@ -1,4 +1,5 @@
 import { effectiveCarrierLayers } from "./effective-carrier-layers"
+import { getLengthOnlyPairsOfMatchedBuses } from "./length-only-pairs-of-matched-buses"
 import { nativeGroupsEligible, routeNativeGroups } from "./route-native-groups"
 import {
   pinnedNativeBusesEligible,
@@ -76,6 +77,7 @@ import {
 } from "./bus-lanes-solver"
 import type {
   Connection,
+  ConnectionName,
   SimpleRouteJson,
   SolverOptions,
   Terminal,
@@ -1034,6 +1036,14 @@ export class BusLanesPipelineSolver extends BaseSolver {
     // Existing handoffs retain their manufactured copper and reachable layers.
     const terminalLayers = new Map<string, string[]>()
     this.hasNativeCarrierAlternatives = false
+    // Length-only pairs of a matched bus are negotiated as two separate
+    // lanes. Both legs are offered only the layers they share; lane
+    // negotiation and its candidate selection keep the two on one layer.
+    const lengthOnlyPairs = getLengthOnlyPairsOfMatchedBuses(this.routingInput)
+    const lengthOnlyPartners = new Set(
+      lengthOnlyPairs.flatMap((pair) => pair.connectionNames),
+    )
+    const partnerLayers = new Map<ConnectionName, string[]>()
     for (const connection of this.routingInput.connections) {
       const explicitPadLayer = connection.pointsToConnect.every((point) =>
         this.routingInput.allowedLayers?.includes(point.layer),
@@ -1084,7 +1094,19 @@ export class BusLanesPipelineSolver extends BaseSolver {
       )
       if (available.length < supported.length)
         this.hasNativeCarrierAlternatives = true
-      if (available.length > 1) terminalLayers.set(connection.name, available)
+      if (lengthOnlyPartners.has(connection.name))
+        partnerLayers.set(connection.name, available)
+      else if (available.length > 1)
+        terminalLayers.set(connection.name, available)
+    }
+    for (const pair of lengthOnlyPairs) {
+      const [first, second] = pair.connectionNames.map(
+        (name) => partnerLayers.get(name) ?? [],
+      )
+      const shared = first!.filter((layer) => second!.includes(layer))
+      if (shared.length > 1)
+        for (const name of pair.connectionNames)
+          terminalLayers.set(name, shared)
     }
     this.terminalLayers = terminalLayers
     const laneInput: SimpleRouteJson = {

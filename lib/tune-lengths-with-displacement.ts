@@ -9,6 +9,7 @@ import {
   tuneSmoothLengths,
 } from "./smooth-length-tuning"
 import type { ConnectionName, SimpleRouteJson, Trace, Wire } from "./types"
+import { getLengthOnlyPairsOfMatchedBuses } from "./length-only-pairs-of-matched-buses"
 import { fixedCopper, routeCopper, VectorScene } from "./vector-scene"
 
 /**
@@ -320,10 +321,19 @@ export function tuneLengthsWithDisplacement(params: {
   terminalLayers: ReadonlyMap<ConnectionName, LayerName[]>
 }): Trace[] {
   const { input, traces, targets, terminalLayers } = params
+  // A leg of a length-only pair may only change layer together with its
+  // partner, which lane negotiation does; here it stays where it is.
+  const pairLegs = new Set(
+    getLengthOnlyPairsOfMatchedBuses(input).flatMap(
+      (pair) => pair.connectionNames,
+    ),
+  )
   const ctx: DisplacementTuningContext = {
     input,
     targets,
-    terminalLayers,
+    terminalLayers: new Map(
+      [...terminalLayers].filter(([name]) => !pairLegs.has(name)),
+    ),
     fixed: fixedCopper(input),
     clearance:
       input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075,
