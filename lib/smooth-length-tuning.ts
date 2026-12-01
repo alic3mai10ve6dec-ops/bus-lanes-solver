@@ -88,6 +88,13 @@ export function tuneSmoothLengths(
   let attempted = 0
   let allowFolded = false
   let allowClearanceBends = false
+  const hasCoupledPairs = input.differentialPairs?.some(
+    (pair) =>
+      pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
+  )
+  const hasCoupledSections =
+    input.traces?.some((trace) => trace.coupledSection) ||
+    traces.some((trace) => trace.coupledSection)
   const fixed = fixedCopper(input)
   function* candidates(
     t: Trace,
@@ -437,12 +444,8 @@ export function tuneSmoothLengths(
     } else if (
       !changed &&
       !allowClearanceBends &&
-      !input.differentialPairs?.some(
-        (pair) =>
-          pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
-      ) &&
-      !input.traces?.some((trace) => trace.coupledSection) &&
-      !traces.some((trace) => trace.coupledSection)
+      !hasCoupledPairs &&
+      !hasCoupledSections
     ) {
       // Larger bends in a completed neighboring bank may occupy the space a
       // blocked lane needs. Rebuild the ordinary banks from their original
