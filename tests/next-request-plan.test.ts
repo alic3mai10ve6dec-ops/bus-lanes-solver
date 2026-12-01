@@ -33,7 +33,7 @@ const request: SimpleRouteJson = {
 }
 
 test("a planned route is taken once, by the request it was planned for", (): void => {
-  const planned = { traces: [wire("next", 2)], iterations: 7 }
+  const planned = [wire("next", 2)]
 
   // A different board (other supplied copper) is another routing problem.
   storeNextRequestPlan(request, planned)

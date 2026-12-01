@@ -5,14 +5,7 @@ import {
   MAX_SITE_SURFACE_LENGTH,
 } from "./expanded-signal-sites"
 import { getPadEscape } from "./pad-escape"
-import type {
-  Connection,
-  Obstacle,
-  Point,
-  SimpleRouteJson,
-  Terminal,
-  Trace,
-} from "./types"
+import type { Obstacle, Point, SimpleRouteJson, Terminal, Trace } from "./types"
 import {
   type Copper,
   clearanceToCopper,
@@ -114,6 +107,21 @@ function pendingViaSites(
   return result
 }
 
+/** Whether any of `copper` comes within `clearance` of the site. */
+function siteIsBlocked(
+  site: Site,
+  copper: Copper[],
+  clearance: number,
+): boolean {
+  return site.some((part) =>
+    copper.some(
+      (c) =>
+        c.layer === part.layer &&
+        clearanceToCopper(part.a, part.b, c) - part.radius < clearance,
+    ),
+  )
+}
+
 /** Tuning is optional copper: it may use a pending pad's via sites only while
  * that pad keeps at least one. A site counts while neither the supplied copper
  * nor `traces` blocks it. Board coordinates in mm, +X right, +Y up. */
@@ -125,13 +133,7 @@ export function createPendingViaSiteGuard(
   const clearance =
     input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
   const blocks = (site: Site, copper: Copper[]): boolean =>
-    site.some((part) =>
-      copper.some(
-        (c) =>
-          c.layer === part.layer &&
-          clearanceToCopper(part.a, part.b, c) - part.radius < clearance,
-      ),
-    )
+    siteIsBlocked(site, copper, clearance)
   // Most banks are rejected by cheaper checks first: prepare on first use.
   let prepared:
     | { pending: PendingPad[]; rules: string; placed: Copper[] }
@@ -183,13 +185,13 @@ export function createPendingViaSiteGuard(
   }
 }
 
-/** A pad a later request routes whose via sites `traces` all block, although
- * the supplied copper left `openSites` free; the least blocked site first. */
-export type SealedPendingPad = { port: string; openSites: Site[] }
+/** A pad a later request starts from that has lost every escape, with
+ * keepouts covering one via site the supplied copper leaves it. */
+export type SealedPendingPad = { port: string; viaSiteKeepouts: Obstacle[] }
 
-/** Pads named by `input.pendingRoutingAccess` that `traces` seal: they lose
- * every via site and have no surface exit left. Pads on the via target layer
- * escape without a via and are never sealed. */
+/** Pads of `input.pendingRoutingAccess` that `traces` seal: they block every
+ * via site the pad had and leave it no way out on its own layer. Pads on the
+ * via target layer need no via and are never sealed. */
 export function getSealedPendingPads(
   input: SimpleRouteJson,
   traces: Trace[],
@@ -197,104 +199,74 @@ export function getSealedPendingPads(
   const targetLayer = getCopperLayerNames(input.layerCount).at(-1)!
   const clearance =
     input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
-  const requestPorts = new Set(
-    input.connections.flatMap((connection) =>
-      connection.pointsToConnect.map((point) => point.pcb_port_id),
-    ),
-  )
-  const laterTerminals = new Map<
-    string,
-    { connection: Connection; end: number }
-  >()
-  for (const access of input.pendingRoutingAccess ?? [])
-    for (const connection of access.connections)
-      connection.pointsToConnect.forEach((point, end) => {
-        if (point.pcb_port_id && !requestPorts.has(point.pcb_port_id))
-          laterTerminals.set(point.pcb_port_id, { connection, end })
-      })
-  const laterPads = input.obstacles.flatMap((pad) => {
-    const port = (pad as PortPad).circuitJsonMetadata?.pcb_port_id
-    return port && laterTerminals.has(port) && !pad.layers.includes(targetLayer)
-      ? [{ pad, port, owners: pad.connectedTo }]
-      : []
-  })
-  if (!laterPads.length) return []
+  const reach =
+    MAX_SITE_SURFACE_LENGTH + (input.minViaPadDiameter ?? 0.3) / 2 + clearance
   const rules = JSON.stringify(
     Object.entries(input).filter(([name]) => !requestCollections.has(name)),
   )
   const supplied = fixedCopper({ ...input, obstacles: [] })
   const routed = traces.flatMap(routeCopper)
-  const reach =
-    MAX_SITE_SURFACE_LENGTH + (input.minViaPadDiameter ?? 0.3) / 2 + clearance
-  const blocks = (site: Site, copper: Copper[]): boolean =>
-    site.some((part) =>
-      copper.some(
-        (c) =>
-          c.layer === part.layer &&
-          clearanceToCopper(part.a, part.b, c) - part.radius < clearance,
-      ),
-    )
+  const requestPorts = new Set(
+    input.connections.flatMap((connection) =>
+      connection.pointsToConnect.map((point) => point.pcb_port_id),
+    ),
+  )
   const sealed: SealedPendingPad[] = []
-  for (const pending of laterPads) {
-    const near = (c: Copper): boolean =>
-      clearanceToCopper(pending.pad.center, pending.pad.center, c) < reach
-    const nearbyRouted = routed.filter(near)
-    if (!nearbyRouted.length) continue
-    const nearbySupplied = supplied.filter(near)
-    const openSites = pendingViaSites(input, rules, pending).filter(
-      (site) => !blocks(site, nearbySupplied),
-    )
-    if (
-      !openSites.length ||
-      openSites.some((site) => !blocks(site, nearbyRouted))
-    )
-      continue
-    // Its sites are gone; it is sealed only if no other escape is left.
-    const { connection, end } = laterTerminals.get(pending.port)!
-    const escape = getPadEscape({
-      input: {
-        ...input,
-        connections: [connection],
-        traces: [...(input.traces ?? []), ...traces],
-      },
-      connection,
-      end,
-      viaTargetLayer: targetLayer,
-    })
-    if (escape !== null) continue
-    // Keep the site this route came closest to leaving free first.
-    const spareness = (site: Site): number =>
-      Math.min(
-        ...site.flatMap((part) =>
-          nearbyRouted
-            .filter((c) => c.layer === part.layer)
-            .map((c) => clearanceToCopper(part.a, part.b, c) - part.radius),
-        ),
-      )
-    sealed.push({
-      port: pending.port,
-      openSites: openSites.toSorted((a, b) => spareness(b) - spareness(a)),
-    })
-  }
+  for (const { connections } of input.pendingRoutingAccess ?? [])
+    for (const connection of connections)
+      for (const [
+        end,
+        { pcb_port_id: port },
+      ] of connection.pointsToConnect.entries()) {
+        const pad = input.obstacles.find(
+          (o) => (o as PortPad).circuitJsonMetadata?.pcb_port_id === port,
+        )
+        if (!port || !pad || requestPorts.has(port)) continue
+        if (pad.layers.includes(targetLayer)) continue
+        const near = (c: Copper): boolean =>
+          clearanceToCopper(pad.center, pad.center, c) < reach
+        const nearbyRouted = routed.filter(near)
+        if (!nearbyRouted.length) continue
+        const nearbySupplied = supplied.filter(near)
+        const openSites = pendingViaSites(input, rules, {
+          pad,
+          port,
+          owners: pad.connectedTo,
+        }).filter((site) => !siteIsBlocked(site, nearbySupplied, clearance))
+        if (
+          !openSites.length ||
+          openSites.some(
+            (site) => !siteIsBlocked(site, nearbyRouted, clearance),
+          )
+        )
+          continue
+        // Its via sites are gone: sealed unless its own layer still has a way out.
+        const escape = getPadEscape({
+          input: {
+            ...input,
+            connections: [connection],
+            traces: [...(input.traces ?? []), ...traces],
+          },
+          connection,
+          end,
+          viaTargetLayer: targetLayer,
+        })
+        if (escape !== null) continue
+        sealed.push({
+          port,
+          // One box per copper part of the site: its escape wires and its via.
+          viaSiteKeepouts: openSites[0]!.map((part) => ({
+            type: "rect",
+            center: {
+              x: (part.a.x + part.b.x) / 2,
+              y: (part.a.y + part.b.y) / 2,
+            },
+            width: Math.abs(part.b.x - part.a.x) + 2 * part.radius,
+            height: Math.abs(part.b.y - part.a.y) + 2 * part.radius,
+            layers: [part.layer],
+            connectedTo: [],
+          })),
+        })
+      }
   return sealed
-}
-
-/** Keepouts covering one via site, as round obstacles along its copper. */
-export function getViaSiteKeepouts(site: Site): Obstacle[] {
-  return site.flatMap((part) => {
-    const length = Math.hypot(part.b.x - part.a.x, part.b.y - part.a.y)
-    const count = Math.ceil(length / part.radius)
-    return Array.from({ length: count + 1 }, (_, index) => ({
-      type: "rect",
-      shape: "circle" as const,
-      center: {
-        x: part.a.x + (count ? ((part.b.x - part.a.x) * index) / count : 0),
-        y: part.a.y + (count ? ((part.b.y - part.a.y) * index) / count : 0),
-      },
-      width: 2 * part.radius,
-      height: 2 * part.radius,
-      layers: [part.layer],
-      connectedTo: [],
-    }))
-  })
 }

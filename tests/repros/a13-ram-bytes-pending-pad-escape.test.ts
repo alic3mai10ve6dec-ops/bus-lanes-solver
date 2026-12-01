@@ -62,8 +62,7 @@ test("A13 RAM bytes leave every pad of the remaining phase an escape", async ():
   expect(second.solved).toBe(true)
   // The first byte planned the second, found the two pads the pair would
   // seal, and rerouted itself around a plan that keeps a via site of each.
-  expect(first.stats.sealedPendingPads).toEqual(["pcb_port_76", "pcb_port_15"])
-  expect(first.stats.sealedPendingPadsKept).toBe(true)
+  expect(first.stats.protectedPads).toEqual(["pcb_port_76", "pcb_port_15"])
   expect(second.stats.reusedNextRequestPlan).toBe(true)
 
   const routed = second.getOutput()
