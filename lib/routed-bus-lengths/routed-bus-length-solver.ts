@@ -9,6 +9,7 @@ import {
   getRoutedLengthWindows,
   type RoutedLengthWindow,
 } from "./get-routed-length-windows"
+import { replanUnmatchedCarriers } from "./replan-unmatched-carriers"
 import { rerouteBlockingCarriers } from "./reroute-blocking-carriers"
 import { RoutedBusCopper } from "./routed-bus-copper"
 
@@ -66,7 +67,7 @@ export class RoutedBusLengthSolver extends BaseSolver {
       const index = this.indexOf(window)
       const trace = this.routes[index]
       return (
-        !copper.meetsWindow(window, trace) ||
+        !copper.isValidCarrier(window, trace) ||
         copper.hasConflict(trace, this.otherTraces(index))
       )
     })
@@ -107,7 +108,7 @@ export class RoutedBusLengthSolver extends BaseSolver {
           const trace = this.routes[this.indexOf(w)]
           return [
             w.trace.pcb_trace_id,
-            copper.meetsWindow(w, trace) ? [trace] : [],
+            copper.isValidCarrier(w, trace) ? [trace] : [],
           ] as const
         }),
       )
@@ -129,7 +130,7 @@ export class RoutedBusLengthSolver extends BaseSolver {
         const index = this.indexOf(window),
           trace = this.routes[index]
         if (
-          copper.meetsWindow(window, trace) &&
+          copper.isValidCarrier(window, trace) &&
           !copper.hasConflict(trace, this.otherTraces(index))
         )
           continue
@@ -166,14 +167,21 @@ export class RoutedBusLengthSolver extends BaseSolver {
       }
       if (!unfinished) break
     }
+    const unmatched = this.unmatched(windows, copper)
+    if (unmatched.length) {
+      this.routes = yield* replanUnmatchedCarriers({
+        windows,
+        unmatched,
+        routes: this.routes,
+        copper,
+      })
+    }
     for (const w of all) {
       const i = this.indexOf(w),
         trace = this.routes[i]
       if (
-        !copper.meetsWindow(w, trace) ||
-        copper.hasConflict(trace, this.otherTraces(i)) ||
-        copper.isSelfShort(trace) ||
-        !copper.clearsBoard(trace)
+        !copper.isValidCarrier(w, trace) ||
+        copper.hasConflict(trace, this.otherTraces(i))
       )
         throw new Error(
           `Unresolved timing or copper contact on ${w.connection.name}`,

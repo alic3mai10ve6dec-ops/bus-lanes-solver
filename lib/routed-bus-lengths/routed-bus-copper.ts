@@ -112,6 +112,13 @@ export class RoutedBusCopper {
     }
     return mm !== null && within(mm)
   }
+  isValidCarrier(window: RoutedLengthWindow, trace: Trace) {
+    return (
+      this.meetsWindow(window, trace) &&
+      this.clearsBoard(trace) &&
+      !this.isSelfShort(trace)
+    )
+  }
   isSelfShort(trace: Trace) {
     let short = this.selfShorts.get(trace)
     if (short === undefined) {
@@ -209,7 +216,7 @@ export class RoutedBusCopper {
     }: { trace: Trace; obstacles: Trace[]; refine: boolean },
   ) {
     const acceptable = (t: Trace | undefined) =>
-      t && !this.hasConflict(t, obstacles) && this.meetsWindow(window, t)
+      t && !this.hasConflict(t, obstacles) && this.isValidCarrier(window, t)
     if (acceptable(trace)) return trace
     const initialMm = length(trace.route)
     const deficit = window.targetMm - initialMm

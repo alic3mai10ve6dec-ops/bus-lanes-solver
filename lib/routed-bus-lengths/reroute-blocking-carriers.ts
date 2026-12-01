@@ -69,7 +69,7 @@ function getCarrierOptions(
         }
         visited++
         if (
-          copper.meetsWindow(window, candidate) &&
+          copper.isValidCarrier(window, candidate) &&
           !copper.hasConflict(candidate, fixedTraces)
         ) {
           const blockers = copper.conflicts(candidate, movableTraces),
