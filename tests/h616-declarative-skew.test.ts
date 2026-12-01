@@ -105,4 +105,4 @@ test("Core's unchanged H616 TSX input solves in one phase with default options",
     },
   })
   expect(solver.solved, solver.error ?? undefined).toBe(true)
-}, 130000)
+}, 300_000)

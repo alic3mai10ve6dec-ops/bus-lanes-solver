@@ -62,6 +62,7 @@ import {
 import { busLengthReports } from "./route-lengths"
 import { spreadTuningLanes } from "./spread-tuning-lanes"
 import { matchSmoothLengths } from "./smooth-length-tuning"
+import { tuneLengthsWithDisplacement } from "./tune-lengths-with-displacement"
 import { tuneLengths } from "./length-tuning"
 import { layerColor } from "./layer-colors"
 
@@ -876,8 +877,67 @@ export class BusLanesSolver extends BaseSolver {
       this.phase = "route"
       return
     }
+    if (
+      this.options.smoothTuning &&
+      !original.some((trace) => trace.coupledSection)
+    ) {
+      try {
+        this.acceptDisplacedLayout(original)
+        return
+      } catch (e) {
+        error = e
+      }
+    }
     this.fail("length_matching_failed", String(error))
     return
+  }
+  /**
+   * Last length-matching attempt for uncoupled lanes. The layout is
+   * validated here rather than in the `validate_output` phase, so one that
+   * misses a bound counts as one more failed matching attempt; the carrier
+   * layers it gave the connections are then taken back off the input.
+   */
+  private acceptDisplacedLayout(original: Trace[]): void {
+    const terminalLayersBefore = this.input.connections.map((connection) =>
+      connection.pointsToConnect.map((point) => point.layer),
+    )
+    try {
+      this.matchWithDisplacement(original)
+      this.validateOutput()
+    } catch (error) {
+      for (const [
+        connectionIndex,
+        connection,
+      ] of this.input.connections.entries())
+        for (const [pointIndex, point] of connection.pointsToConnect.entries())
+          point.layer = terminalLayersBefore[connectionIndex]![pointIndex]!
+      throw error
+    }
+  }
+  /** The lanes missing the most length take room from unfinished neighbors,
+   * on any carrier layer their terminals reach. Connections adopt the layer
+   * their lane ends on. */
+  private matchWithDisplacement(original: Trace[]): void {
+    const input = this.input
+    const candidate = chamferOrdinaryCorners(input, original, this.fixed)
+    const targets = minimumLengthTargets(input, candidate)
+    assertLengthTargets(input, targets)
+    this.traces = tuneLengthsWithDisplacement({
+      input,
+      traces: candidate,
+      targets,
+      terminalLayers: this.terminalLayers,
+    })
+    for (const trace of this.traces) {
+      const connection = input.connections.find(
+        (candidate) => candidate.name === trace.connection_name,
+      )!
+      for (const point of connection.pointsToConnect)
+        point.layer = (trace.route[0] as Wire).layer
+    }
+    this.traces = simplifyMatchedTraces(input, this.traces)
+    if (!routeAnglesAreConventional(this.traces))
+      throw Error("Length tuning introduced a sharp corner")
   }
   private validateOutput() {
     if (this.options.smoothTuning && !routeAnglesAreConventional(this.traces))

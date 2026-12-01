@@ -36,9 +36,5 @@ test("matches both H616 data bytes on eight layers", async (): Promise<void> => 
     ],
     testPath: import.meta.path,
   })
-  // Reproduction: tuning finds no room beside the lanes that are not
-  // finished yet, so no lane is accepted. The note leaves out the lanes the
-  // error names, whose order differs between machines.
-  expect(solver.solved).toBe(false)
-  expect(solver.error).toContain("Insufficient tuning clearance")
+  expect(solver.solved).toBe(true)
 }, 900_000)

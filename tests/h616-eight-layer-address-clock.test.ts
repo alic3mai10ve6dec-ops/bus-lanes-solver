@@ -51,9 +51,5 @@ test("matches H616 address, control and clock on eight layers", async (): Promis
     ],
     testPath: import.meta.path,
   })
-  // Reproduction: tuning finds no room beside the lanes that are not
-  // finished yet, so no lane is accepted. The note leaves out the lanes the
-  // error names, whose order differs between machines.
-  expect(solver.solved).toBe(false)
-  expect(solver.error).toContain("Insufficient tuning clearance")
+  expect(solver.solved).toBe(true)
 }, 3_600_000)
