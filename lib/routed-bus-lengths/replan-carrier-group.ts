@@ -55,11 +55,12 @@ function restoreDisplacedCarriers(candidate: Candidate, group: CarrierGroup) {
   return replacements
 }
 
-function* getBlockersToKeep(candidates: Candidate[]) {
+function getNextBlockerToKeep(candidates: Candidate[], triedConstraints: Set<string>) {
   for (const candidate of candidates) {
     const blockerIds = candidate.blockers.map((trace) => trace.pcb_trace_id).sort()
     for (const blocker of candidate.blockers) {
-      yield { candidate, blocker, key: JSON.stringify([blockerIds, blocker.pcb_trace_id]) }
+      const key = JSON.stringify([blockerIds, blocker.pcb_trace_id])
+      if (!triedConstraints.has(key)) return { candidate, blocker, key }
     }
   }
 }
@@ -94,7 +95,7 @@ export function replanCarrierGroup(group: CarrierGroup): Trace[] | undefined {
       const restored = restoreDisplacedCarriers(candidate, group)
       if (restored) return restored
     }
-    const next = getBlockersToKeep(candidates).find(({ key }) => !triedConstraints.has(key))
+    const next = getNextBlockerToKeep(candidates, triedConstraints)
     if (!next) return
     triedConstraints.add(next.key)
     const released = new Set(next.candidate.blockers)
