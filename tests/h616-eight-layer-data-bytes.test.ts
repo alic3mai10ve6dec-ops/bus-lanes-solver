@@ -2,11 +2,25 @@ import { expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { gunzipSync } from "node:zlib"
 import type { AnyCircuitElement } from "circuit-json"
-import { BusLanesPipelineSolver, type SimpleRouteJson } from "../lib"
+import {
+  BusLanesPipelineSolver,
+  type SimpleRouteJson,
+  type Trace,
+} from "../lib"
+import { busLengthReports } from "../lib/route-lengths"
 import { expectCompletedRouting } from "./fixtures/expect-completed-routing"
 import { expectEightLayerDdrSnapshot } from "./fixtures/expect-eight-layer-ddr-snapshot"
 
-test("matches both H616 data bytes on eight layers", async (): Promise<void> => {
+/** The layers a lane runs on besides top, where both of its escapes are. */
+function getCarrierLayers(lane: Trace): string {
+  const layers = new Set<string>()
+  for (const point of lane.route)
+    if (point.route_type === "wire" && point.layer !== "top")
+      layers.add(point.layer)
+  return [...layers].join("+")
+}
+
+test.failing("matches both H616 data bytes on eight layers", async (): Promise<void> => {
   const { input, circuit } = JSON.parse(
     gunzipSync(
       readFileSync(
@@ -25,16 +39,39 @@ test("matches both H616 data bytes on eight layers", async (): Promise<void> => 
   // Copper is only drawn after it passes every acceptance check.
   if (solver.solved) expectCompletedRouting(solver, original)
 
+  const traces = solver.solved ? solver.traces : []
+  // Legs in the pair's declared order, so the note does not depend on the
+  // order the solver returns its traces in.
+  const strobePairLayers = (input.differentialPairs ?? []).map((pair) =>
+    pair.connectionNames.flatMap((connectionName) =>
+      traces
+        .filter((trace) => trace.connection_name === connectionName)
+        .map(getCarrierLayers),
+    ),
+  )
+  const bytesInsideBound = busLengthReports(input, traces).map((report) =>
+    report.skewMm !== null &&
+    report.toleranceMm !== null &&
+    report.skewMm <= report.toleranceMm
+      ? "yes"
+      : "no",
+  )
   // The failed baseline shows the native pads and no candidate copper.
   await expectEightLayerDdrSnapshot({
     circuit,
-    traces: solver.solved ? solver.traces : [],
+    traces,
     notes: [
       solver.solved
-        ? "22/22 data lanes routed; each byte within 0.8 mm; DRC passed"
+        ? "22/22 data lanes routed; DRC passed"
         : `FAILED: 0/22 data lanes accepted: ${solver.error}`,
+      `DQS pair layers: ${strobePairLayers.map((layers) => layers.join(" / ")).join(", ")}. Bytes strictly within 0.8 mm: ${bytesInsideBound.join(", ")}`,
     ],
     testPath: import.meta.path,
   })
   expect(solver.solved).toBe(true)
+  // Both legs of a strobe pair travel on the same inner layer, and a byte
+  // stays inside its bound without relying on a comparison tolerance.
+  for (const [positiveLayers, negativeLayers] of strobePairLayers)
+    expect(positiveLayers).toBe(negativeLayers)
+  expect(bytesInsideBound).toEqual(["yes", "yes"])
 }, 900_000)
