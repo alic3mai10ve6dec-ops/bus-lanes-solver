@@ -66,23 +66,8 @@ function restoreDisplacedCarriers(candidate: Candidate, group: CarrierGroup) {
   return replacements
 }
 
-function getNextBlockerToKeep(
-  candidates: Candidate[],
-  triedConstraints: Set<string>,
-) {
-  for (const candidate of candidates) {
-    const blockerIds = candidate.blockers
-      .map((trace) => trace.pcb_trace_id)
-      .sort()
-    for (const blocker of candidate.blockers) {
-      const key = JSON.stringify([blockerIds, blocker.pcb_trace_id])
-      if (!triedConstraints.has(key)) return { candidate, blocker, key }
-    }
-  }
-}
-
-/** Start with fixed copper, then keep one more intersecting carrier on each
- * retry. Commit a detour only when every displaced carrier also fits. */
+/** Replan a carrier with progressively fewer displaced neighbours. A repair is
+ * complete only after every displaced carrier clears the accepted copper. */
 export function replanCarrierGroup(group: CarrierGroup): Trace[] | undefined {
   const { window, seeds, matched, copper } = group
   const incumbents = matched.map(({ trace }) => trace)
@@ -94,44 +79,53 @@ export function replanCarrierGroup(group: CarrierGroup): Trace[] | undefined {
   }).next().value
   if (direct) return [direct]
 
-  const candidates: Candidate[] = []
-  const seenRoutes = new Set<string>()
-  const triedReplacements = new Set<Trace>()
-  const triedConstraints = new Set<string>()
-  let proposals = getValidCarriers({
-    window,
-    seeds,
-    copper,
-    obstacles: copper.fixed,
-  })
-  for (let attempt = 0; attempt <= 75; attempt++) {
+  const visitedRoutes = new Set<string>()
+  const visitedConstraints = new Set<string>()
+
+  function search(
+    proposals: Generator<Trace>,
+    maxBlockers: number,
+  ): Trace[] | undefined {
+    const candidates: Candidate[] = []
     for (const trace of proposals) {
       const geometry = JSON.stringify(trace.route)
-      if (seenRoutes.has(geometry)) continue
-      seenRoutes.add(geometry)
-      candidates.push({ trace, blockers: copper.conflicts(trace, incumbents) })
+      if (visitedRoutes.has(geometry)) continue
+      const blockers = copper.conflicts(trace, incumbents)
+      if (blockers.length > maxBlockers) continue
+      visitedRoutes.add(geometry)
+      candidates.push({ trace, blockers })
     }
     candidates.sort((a, b) => a.blockers.length - b.blockers.length)
     for (const candidate of candidates) {
       if (candidate.blockers.length > 2) break
-      if (triedReplacements.has(candidate.trace)) continue
-      triedReplacements.add(candidate.trace)
       const restored = restoreDisplacedCarriers(candidate, group)
       if (restored) return restored
     }
-    const next = getNextBlockerToKeep(candidates, triedConstraints)
-    if (!next) return
-    triedConstraints.add(next.key)
-    const released = new Set(next.candidate.blockers)
-    released.delete(next.blocker)
-    proposals = getValidCarriers({
-      window,
-      seeds: [next.candidate.trace, ...seeds],
-      copper,
-      obstacles: [
-        ...copper.fixed,
-        ...incumbents.filter((trace) => !released.has(trace)),
-      ],
-    })
+    for (const candidate of candidates) {
+      for (const blocker of candidate.blockers) {
+        const released = candidate.blockers.filter((trace) => trace !== blocker)
+        const key = JSON.stringify(
+          released.map((trace) => trace.pcb_trace_id).sort(),
+        )
+        if (visitedConstraints.has(key)) continue
+        visitedConstraints.add(key)
+        const next = getValidCarriers({
+          window,
+          seeds: [candidate.trace],
+          copper,
+          obstacles: [
+            ...copper.fixed,
+            ...incumbents.filter((trace) => !released.includes(trace)),
+          ],
+        })
+        const repair = search(next, released.length)
+        if (repair) return repair
+      }
+    }
   }
+
+  return search(
+    getValidCarriers({ window, seeds, copper, obstacles: copper.fixed }),
+    incumbents.length,
+  )
 }
