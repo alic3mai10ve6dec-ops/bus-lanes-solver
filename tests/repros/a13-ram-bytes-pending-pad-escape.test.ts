@@ -15,7 +15,7 @@ import {
 } from "../../lib"
 import type { Terminal } from "../../lib/types"
 import { nativeValidationSrj } from "../fixtures/expect-completed-routing"
-import { getPadEscape } from "../fixtures/pad-escapes"
+import { getPadEscape } from "../../lib/pad-escape"
 
 /** What a later Core routing phase still routes on this board. */
 type LaterPhase = Pick<SimpleRouteJson, "connections" | "buses">
@@ -60,6 +60,11 @@ test("A13 RAM bytes leave every pad of the remaining phase an escape", async ():
   second.solve()
   expect(second.error).toBeNull()
   expect(second.solved).toBe(true)
+  // The first byte planned the second, found the two pads the pair would
+  // seal, and rerouted itself around a plan that keeps a via site of each.
+  expect(first.stats.sealedPendingPads).toEqual(["pcb_port_76", "pcb_port_15"])
+  expect(first.stats.sealedPendingPadsKept).toBe(true)
+  expect(second.stats.reusedNextRequestPlan).toBe(true)
 
   const routed = second.getOutput()
   expect(routed.traces).toHaveLength(32)
@@ -107,7 +112,7 @@ test("A13 RAM bytes leave every pad of the remaining phase an escape", async ():
   )
   expect(
     sealed.map((pad) => `${pad.connection.name} ${pad.terminal.pcb_port_id}`),
-  ).toEqual(["source_net_77 pcb_port_76"])
+  ).toEqual([])
 
   const graphics = new BusLanesSolver(routed).visualize()
   const left = Math.min(

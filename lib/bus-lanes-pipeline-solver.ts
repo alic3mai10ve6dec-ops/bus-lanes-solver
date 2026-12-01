@@ -65,6 +65,16 @@ import {
   rematchTrappedSignalDogbones,
   type RematchedSignalDogbones,
 } from "./rematch-trapped-signal-dogbones"
+import {
+  type RoutedRequest,
+  storeNextRequestPlan,
+  takeNextRequestPlan,
+} from "./next-request-plan"
+import {
+  getSealedPendingPads,
+  getViaSiteKeepouts,
+  type SealedPendingPad,
+} from "./pending-via-sites"
 import { BaseSolver } from "@tscircuit/solver-utils"
 import {
   getCopperLayerNames,
@@ -76,11 +86,16 @@ import {
 } from "./bus-lanes-solver"
 import type {
   Connection,
+  Obstacle,
   SimpleRouteJson,
   SolverOptions,
   Terminal,
   Trace,
 } from "./types"
+
+/** A reroute that keeps a later pad's via site free may search this many
+ * times as long as the route it replaces. */
+const PROTECTED_ROUTE_EFFORT = 4
 
 export interface BusLanesPipelineOptions extends SolverOptions {
   fanout?: "auto" | "none"
@@ -139,6 +154,11 @@ export class BusLanesPipelineSolver extends BaseSolver {
   private routingDeadline = Infinity
   private nativeGroupsActive = false
   private acceptedTraces?: Trace[]
+  /** The route an earlier request on this board planned for this one. */
+  private plannedRoute?: RoutedRequest
+  /** Search iterations this request's own route took. */
+  private ownIterations = 0
+  private nextRequestPlanning?: Generator<void, void>
   private envelopeOptimization?: Generator<void, void>
   /** Runs only after a complete accepted route exists. A budget interrupt or
    * exception restores that private snapshot, never mutable work-in-progress. */
@@ -408,13 +428,134 @@ export class BusLanesPipelineSolver extends BaseSolver {
     )
       throw Error("Final pad-to-pad signal geometry is invalid")
     this.traces = structuredClone(this.acceptedTraces)
+    this.stats = { ...this.stats, optimizationStoppedEarly: early }
+    if (!early && this.input.pendingRoutingAccess?.[0]?.buses?.length) {
+      this.ownIterations ||= this.iterations
+      this.nextRequestPlanning = this.planNextRequest()
+      this.phase = "plan_next_request"
+      return
+    }
+    this.nextRequestPlanning = undefined
+    this.markSolved()
+  }
+
+  /** Routes `request` with the time this request has left and at most
+   * `maxIterations` search iterations; null if it fails. */
+  private *routeWithinBudget(
+    request: SimpleRouteJson,
+    maxIterations = Infinity,
+  ): Generator<void, RoutedRequest | null> {
+    const remainingMs = this.routingDeadline - performance.now()
+    if (remainingMs <= 0) return null
+    const solver = new BusLanesPipelineSolver(request, {
+      ...this.options,
+      maxRoutingTimeMs: Number.isFinite(remainingMs) ? remainingMs : undefined,
+    })
+    solver.MAX_ITERATIONS = Math.min(solver.MAX_ITERATIONS, maxIterations)
+    this.MAX_ITERATIONS += solver.MAX_ITERATIONS
+    while (!solver.solved && !solver.failed) {
+      solver.step()
+      yield
+    }
+    return solver.solved
+      ? { traces: solver.traces, iterations: solver.iterations }
+      : null
+  }
+
+  /** Routes the next bus on the board this request leaves and keeps that
+   * route for its request. If it would seal a pad a later request escapes
+   * from, the next bus is instead planned with one of that pad's via sites
+   * kept out and this request is rerouted around the plan. */
+  private *planNextRequest(): Generator<void, void> {
+    const [next, ...later] = this.input.pendingRoutingAccess!
+    const supplied = this.input.traces ?? []
+    const nextRequest = (
+      traces: Trace[],
+      keepouts: Obstacle[] = [],
+    ): SimpleRouteJson => ({
+      ...this.input,
+      connections: next!.connections,
+      buses: next!.buses,
+      differentialPairs: undefined,
+      obstacles: [...this.input.obstacles, ...keepouts],
+      traces,
+      pendingRoutingAccess: undefined,
+    })
+    // Pads later requests escape from that `own` and `planned` together seal.
+    const sealedBy = (own: Trace[], planned: Trace[]): SealedPendingPad[] =>
+      getSealedPendingPads(
+        {
+          ...this.input,
+          connections: [...this.input.connections, ...next!.connections],
+          pendingRoutingAccess: later,
+        },
+        [...own, ...planned],
+      )
+    const plain = yield* this.routeWithinBudget(
+      nextRequest([...supplied, ...this.traces]),
+    )
+    this.stats = { ...this.stats, nextRequestPlanned: plain !== null }
+    if (!plain) return
+    let own = this.traces
+    let planned = plain
+    let sealed = sealedBy(own, planned.traces)
+    const kept: SealedPendingPad[] = []
+    // Each round keeps one more via site out of both routes; it ends when no
+    // pad is sealed, or keeps the plain routes when a round cannot route
+    // within PROTECTED_ROUTE_EFFORT times the plain route's search.
+    while (sealed.length) {
+      const repeated = sealed.some((pad) =>
+        kept.some((keptPad) => keptPad.port === pad.port),
+      )
+      kept.push(...sealed)
+      this.stats = {
+        ...this.stats,
+        sealedPendingPads: kept.map((pad) => pad.port),
+      }
+      const keepouts = kept.flatMap((pad) =>
+        getViaSiteKeepouts(pad.openSites[0]!),
+      )
+      const protectedPlan = repeated
+        ? null
+        : yield* this.routeWithinBudget(
+            nextRequest(supplied, keepouts),
+            PROTECTED_ROUTE_EFFORT * plain.iterations,
+          )
+      const reroute =
+        protectedPlan &&
+        (yield* this.routeWithinBudget(
+          {
+            ...this.input,
+            obstacles: [...this.input.obstacles, ...keepouts],
+            traces: [...supplied, ...protectedPlan.traces],
+            pendingRoutingAccess: undefined,
+          },
+          PROTECTED_ROUTE_EFFORT * this.ownIterations,
+        ))
+      if (!protectedPlan || !reroute) {
+        this.stats = { ...this.stats, sealedPendingPadsKept: false }
+        storeNextRequestPlan(nextRequest([...supplied, ...this.traces]), plain)
+        return
+      }
+      own = reroute.traces
+      planned = protectedPlan
+      sealed = sealedBy(own, planned.traces)
+    }
+    if (kept.length) {
+      this.acceptedTraces = own
+      this.traces = structuredClone(own)
+      this.stats = { ...this.stats, sealedPendingPadsKept: true }
+    }
+    storeNextRequestPlan(nextRequest([...supplied, ...own]), planned)
+  }
+
+  private markSolved() {
     this.solved = true
     this.failed = false
     this.error = null
     this.failureCode = null
     this.phase = "solved"
     this.progress = 1
-    this.stats = { ...this.stats, optimizationStoppedEarly: early }
   }
 
   private sharedPackages?: Generator<void, RepairedBusDogbones | null>
@@ -473,6 +614,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
     this.routingInput = routingInput
     this.options = { smoothTuning: true, denseSearch: true, ...options }
     this.stats = { carrierStrategy: this.carrierStrategy.name }
+    this.plannedRoute = takeNextRequestPlan(this.input)
     // Surface routing negotiates carrier layers and owned approaches before
     // matching and control repair. Its aggregate work reserve includes those
     // stages; an explicitly supplied search budget remains authoritative.
@@ -1338,6 +1480,20 @@ export class BusLanesPipelineSolver extends BaseSolver {
     })
   }
   _step() {
+    if (this.plannedRoute) {
+      this.acceptedTraces = this.plannedRoute.traces
+      this.ownIterations = this.plannedRoute.iterations
+      this.plannedRoute = undefined
+      this.stats = { ...this.stats, reusedNextRequestPlan: true }
+      this.finishAccepted(false)
+      return
+    }
+    if (this.nextRequestPlanning) {
+      if (!this.nextRequestPlanning.next().done) return
+      this.nextRequestPlanning = undefined
+      this.markSolved()
+      return
+    }
     if (performance.now() >= this.routingDeadline) {
       this.nativeSingleCarrier?.return(null)
       this.nativeSingleCarrier = undefined

@@ -110,7 +110,14 @@ export interface SimpleRouteJson {
     traceGap?: number
     maxUncoupledLength?: number
   }>
+  /** Connections and buses later routing requests on this board will route,
+   * in their order. Obstacles and fixed copper come from this request. */
+  pendingRoutingAccess?: PendingRoutingAccess[]
 }
+export type PendingRoutingAccess = Pick<
+  SimpleRouteJson,
+  "connections" | "buses"
+>
 export interface SolverOptions {
   /** Recover narrow passages analytically after all raster layers fail. */
   analyticFallback?: boolean
