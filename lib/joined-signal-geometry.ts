@@ -1,6 +1,7 @@
 import { tuningPathIsSelfClear } from "./length-tuning"
 import { traceStaysInsideOutline } from "./board-outline"
 import { nativeSignalGeometryIsValid } from "./native-signal-geometry"
+import { surfaceBridgeSelfShorts } from "./route-surface-bridge"
 import type { SimpleRouteJson, Trace, Wire } from "./types"
 
 /** Validate the actual pad-to-pad wire runs after generated approaches join.
@@ -14,6 +15,13 @@ export function joinedSignalGeometryIsValid(params: {
 }): boolean {
   const { input, trace } = params
   if (!traceStaysInsideOutline(input, trace)) return false
+  // Wire runs are checked below; a run that returns within reach of its own
+  // via land only shows once the land is materialized.
+  const connection = input.connections.find(
+    (candidate) => candidate.name === trace.connection_name,
+  )
+  if (connection && surfaceBridgeSelfShorts(input, connection, trace))
+    return false
   if (params.smoothTuning !== false && !nativeSignalGeometryIsValid(trace))
     return false
   const clearance =

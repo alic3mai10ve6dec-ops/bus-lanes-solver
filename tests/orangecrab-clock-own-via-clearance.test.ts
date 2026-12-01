@@ -7,7 +7,7 @@ import { BusLanesPipelineSolver, type SimpleRouteJson } from "../lib"
 import { checkSignalSelfShorts } from "../scripts/check-signal-self-shorts"
 import { expectCompletedRouting } from "./fixtures/expect-completed-routing"
 
-test.failing("keeps the OrangeCrab clock lanes clear of their own via lands beside reserved via sites", async () => {
+test("keeps the OrangeCrab clock lanes clear of their own via lands beside reserved via sites", async () => {
   // Core's input for the OrangeCrab clock pair, with the five via sites it
   // reserves for pads that later phases still route.
   const { input, circuit } = JSON.parse(
