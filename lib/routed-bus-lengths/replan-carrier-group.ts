@@ -20,14 +20,20 @@ function* getValidCarriers({
 }: Pick<CarrierGroup, "window" | "seeds" | "copper"> & { obstacles: Trace[] }) {
   for (const seed of new Set(seeds)) {
     const nominal = copper.prepareNominal(seed)
-    if (copper.isValidCarrier(window, nominal) && !copper.hasConflict(nominal, obstacles)) {
+    if (
+      copper.isValidCarrier(window, nominal) &&
+      !copper.hasConflict(nominal, obstacles)
+    ) {
       yield nominal
     }
     for (const refine of [false, true]) {
       const planned = copper.plan(window, { trace: seed, obstacles, refine })
       if (!planned) continue
       const trace = copper.prepareNominal(planned)
-      if (copper.isValidCarrier(window, trace) && !copper.hasConflict(trace, obstacles)) {
+      if (
+        copper.isValidCarrier(window, trace) &&
+        !copper.hasConflict(trace, obstacles)
+      ) {
         yield trace
       }
     }
@@ -40,13 +46,18 @@ function restoreDisplacedCarriers(candidate: Candidate, group: CarrierGroup) {
   const obstacles = [
     ...copper.fixed,
     candidate.trace,
-    ...matched.map(({ trace }) => trace).filter((trace) => !displaced.has(trace)),
+    ...matched
+      .map(({ trace }) => trace)
+      .filter((trace) => !displaced.has(trace)),
   ]
   const replacements = [candidate.trace]
   for (const { window, trace } of matched) {
     if (!displaced.has(trace)) continue
     const replacement = getValidCarriers({
-      window, seeds: [trace, window.trace], copper, obstacles,
+      window,
+      seeds: [trace, window.trace],
+      copper,
+      obstacles,
     }).next().value
     if (!replacement) return
     replacements.push(replacement)
@@ -55,9 +66,14 @@ function restoreDisplacedCarriers(candidate: Candidate, group: CarrierGroup) {
   return replacements
 }
 
-function getNextBlockerToKeep(candidates: Candidate[], triedConstraints: Set<string>) {
+function getNextBlockerToKeep(
+  candidates: Candidate[],
+  triedConstraints: Set<string>,
+) {
   for (const candidate of candidates) {
-    const blockerIds = candidate.blockers.map((trace) => trace.pcb_trace_id).sort()
+    const blockerIds = candidate.blockers
+      .map((trace) => trace.pcb_trace_id)
+      .sort()
     for (const blocker of candidate.blockers) {
       const key = JSON.stringify([blockerIds, blocker.pcb_trace_id])
       if (!triedConstraints.has(key)) return { candidate, blocker, key }
@@ -71,7 +87,10 @@ export function replanCarrierGroup(group: CarrierGroup): Trace[] | undefined {
   const { window, seeds, matched, copper } = group
   const incumbents = matched.map(({ trace }) => trace)
   const direct = getValidCarriers({
-    window, seeds, copper, obstacles: [...copper.fixed, ...incumbents],
+    window,
+    seeds,
+    copper,
+    obstacles: [...copper.fixed, ...incumbents],
   }).next().value
   if (direct) return [direct]
 
@@ -79,7 +98,12 @@ export function replanCarrierGroup(group: CarrierGroup): Trace[] | undefined {
   const seenRoutes = new Set<string>()
   const triedReplacements = new Set<Trace>()
   const triedConstraints = new Set<string>()
-  let proposals = getValidCarriers({ window, seeds, copper, obstacles: copper.fixed })
+  let proposals = getValidCarriers({
+    window,
+    seeds,
+    copper,
+    obstacles: copper.fixed,
+  })
   for (let attempt = 0; attempt <= 75; attempt++) {
     for (const trace of proposals) {
       const geometry = JSON.stringify(trace.route)
@@ -104,7 +128,10 @@ export function replanCarrierGroup(group: CarrierGroup): Trace[] | undefined {
       window,
       seeds: [next.candidate.trace, ...seeds],
       copper,
-      obstacles: [...copper.fixed, ...incumbents.filter((trace) => !released.has(trace))],
+      obstacles: [
+        ...copper.fixed,
+        ...incumbents.filter((trace) => !released.has(trace)),
+      ],
     })
   }
 }

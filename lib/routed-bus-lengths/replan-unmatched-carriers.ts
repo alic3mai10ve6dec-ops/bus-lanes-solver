@@ -18,15 +18,25 @@ export function* replanUnmatchedCarriers({
   const pending = new Set(unmatched)
   const matched = windows
     .filter((window) => !pending.has(window))
-    .map((window) => ({ window, trace: current.get(window.trace.pcb_trace_id)! }))
+    .map((window) => ({
+      window,
+      trace: current.get(window.trace.pcb_trace_id)!,
+    }))
 
   for (const window of unmatched) {
     const trace = current.get(window.trace.pcb_trace_id)!
-    const replacements = replanCarrierGroup({ window, seeds: [trace, window.trace], matched, copper })
+    const replacements = replanCarrierGroup({
+      window,
+      seeds: [trace, window.trace],
+      matched,
+      copper,
+    })
     if (replacements) {
       for (const replacement of replacements) {
         current.set(replacement.pcb_trace_id, replacement)
-        const carrier = matched.find(({ trace }) => trace.pcb_trace_id === replacement.pcb_trace_id)
+        const carrier = matched.find(
+          ({ trace }) => trace.pcb_trace_id === replacement.pcb_trace_id,
+        )
         if (carrier) carrier.trace = replacement
         else matched.push({ window, trace: replacement })
       }

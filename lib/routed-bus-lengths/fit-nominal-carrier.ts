@@ -20,8 +20,7 @@ export function fitNominalCarrier({
   refine: boolean
 }): Trace | undefined {
   const accepted = (t: Trace) =>
-    !copper.hasConflict(t, obstacles) &&
-    copper.isValidCarrier(window, t)
+    !copper.hasConflict(t, obstacles) && copper.isValidCarrier(window, t)
   for (const seed of new Set([trace, copper.prepareNominal(window.trace)])) {
     if (accepted(seed)) return seed
     if (length(seed.route) < window.targetMm && !copper.isSelfShort(seed)) {

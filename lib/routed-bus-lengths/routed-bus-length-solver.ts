@@ -10,7 +10,6 @@ import {
   type RoutedLengthWindow,
 } from "./get-routed-length-windows"
 import { replanUnmatchedCarriers } from "./replan-unmatched-carriers"
-import { rerouteBlockingCarriers } from "./reroute-blocking-carriers"
 import { RoutedBusCopper } from "./routed-bus-copper"
 
 type RoutedBusLengthProblem = {
@@ -100,50 +99,6 @@ export class RoutedBusLengthSolver extends BaseSolver {
         yield
       }
       if (!this.unmatched(windows, copper).length) break
-    }
-    const pending = this.unmatched(windows, copper)
-    if (pending.length) {
-      const alternatives = new Map(
-        windows.map((w) => {
-          const trace = this.routes[this.indexOf(w)]
-          return [
-            w.trace.pcb_trace_id,
-            copper.isValidCarrier(w, trace) ? [trace] : [],
-          ] as const
-        }),
-      )
-      for (const window of pending) {
-        for (const refine of [false, true]) {
-          const proposal = copper.plan(window, {
-            trace: window.trace,
-            obstacles: copper.fixed,
-            refine,
-          })
-          if (proposal) {
-            alternatives.get(window.trace.pcb_trace_id)!.push(proposal)
-            break
-          }
-        }
-        yield
-      }
-      for (const window of pending) {
-        const index = this.indexOf(window),
-          trace = this.routes[index]
-        if (
-          copper.isValidCarrier(window, trace) &&
-          !copper.hasConflict(trace, this.otherTraces(index))
-        )
-          continue
-        const rerouted = rerouteBlockingCarriers({
-          window,
-          windows,
-          routes: this.routes,
-          copper,
-          alternatives,
-        })
-        if (rerouted) this.routes = rerouted
-        yield
-      }
     }
     // Widen only router-owned copper. Supplied fanouts and coupled lanes keep
     // their exact geometry, identifiers and layer spans.
