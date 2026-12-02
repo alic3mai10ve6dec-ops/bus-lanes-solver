@@ -3,7 +3,13 @@ import { expandedSignalSites } from "./expanded-signal-sites"
 import { GridVisibilitySearch } from "./grid-visibility"
 import { packageApproachRegions } from "./package-approach-regions"
 import { getPackagePadFrame } from "./package-pad-frame"
-import type { Connection, Obstacle, PcbPortId, SimpleRouteJson } from "./types"
+import type {
+  Connection,
+  Obstacle,
+  PcbPortId,
+  SimpleRouteJson,
+  Terminal,
+} from "./types"
 import { VectorScene, fixedCopper } from "./vector-scene"
 
 type NativePad = Obstacle & {
@@ -23,7 +29,7 @@ export function getPadEscape(params: {
   input: SimpleRouteJson
   connection: Connection
   end: number
-  viaTargetLayer: string
+  viaTargetLayer: Terminal["layer"]
 }): PadEscape {
   const { input, connection, end, viaTargetLayer } = params
   const start = connection.pointsToConnect[end]
