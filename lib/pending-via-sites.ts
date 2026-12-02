@@ -1,4 +1,5 @@
 import { getCopperLayerNames } from "@tscircuit/fanout-solver"
+import { applyDrcTolerances } from "./apply-drc-tolerances"
 import { getConnectedPadGroups } from "./connected-pad-groups"
 import {
   expandedSignalSites,
@@ -218,13 +219,6 @@ export function getSealedPendingPads(
   traces: Trace[],
 ): SealedPendingPad[] {
   const targetLayer = getCopperLayerNames(input.layerCount).at(-1)!
-  const clearance =
-    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
-  const reach =
-    MAX_SITE_SURFACE_LENGTH + (input.minViaPadDiameter ?? 0.3) / 2 + clearance
-  const rules = JSON.stringify(
-    Object.entries(input).filter(([name]) => !requestCollections.has(name)),
-  )
   const supplied = fixedCopper({ ...input, obstacles: [] })
   const routed = traces.flatMap(routeCopper)
   const requestPorts = new Set(
@@ -233,8 +227,23 @@ export function getSealedPendingPads(
     ),
   )
   const sealed: SealedPendingPad[] = []
-  for (const { connections } of input.pendingRoutingAccess ?? [])
-    for (const connection of connections)
+  for (const pending of input.pendingRoutingAccess ?? []) {
+    // A later request reaches its pads under its own tolerances.
+    const pendingInput = applyDrcTolerances(input, pending.drcTolerances)
+    const clearance =
+      pendingInput.minTraceToPadEdgeClearance ??
+      pendingInput.defaultObstacleMargin ??
+      0.075
+    const reach =
+      MAX_SITE_SURFACE_LENGTH +
+      (pendingInput.minViaPadDiameter ?? 0.3) / 2 +
+      clearance
+    const rules = JSON.stringify(
+      Object.entries(pendingInput).filter(
+        ([name]) => !requestCollections.has(name),
+      ),
+    )
+    for (const connection of pending.connections)
       for (const [end, terminal] of connection.pointsToConnect.entries()) {
         const { pcb_port_id } = terminal
         const pad = input.obstacles.find(
@@ -250,7 +259,7 @@ export function getSealedPendingPads(
         const nearbySupplied = supplied.filter(
           (c) => clearanceToCopper(pad.center, pad.center, c) < reach,
         )
-        const openSites = pendingViaSites(input, rules, {
+        const openSites = pendingViaSites(pendingInput, rules, {
           pad,
           port: pcb_port_id,
           owners: pad.connectedTo,
@@ -267,7 +276,7 @@ export function getSealedPendingPads(
         // Its via sites are gone: sealed unless its own layer has a way out.
         const escape = getPadEscape({
           input: {
-            ...input,
+            ...pendingInput,
             connections: [connection],
             traces: [...(input.traces ?? []), ...traces],
           },
@@ -281,5 +290,6 @@ export function getSealedPendingPads(
           viaSiteKeepouts: getViaSiteKeepouts(openSites[0]!),
         })
       }
+  }
   return sealed
 }

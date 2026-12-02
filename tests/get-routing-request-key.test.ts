@@ -51,6 +51,16 @@ test("a routing request key names the problem, not how it is labelled", (): void
     ),
   ).toBe(key)
 
+  // The same rules in another order, or a rule left unset, are the same
+  // problem.
+  const { layerCount, ...otherRules } = request
+  expect(
+    getRoutingRequestKey(
+      { ...otherRules, layerCount, allowedLayers: undefined },
+      options,
+    ),
+  ).toBe(key)
+
   // Other supplied copper, other solver options or other requests still to
   // come are another problem.
   expect(

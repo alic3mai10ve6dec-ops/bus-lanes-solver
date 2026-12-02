@@ -111,8 +111,9 @@ export interface SimpleRouteJson {
     traceGap?: number
     maxUncoupledLength?: number
   }>
-  /** Connections and buses later routing requests on this board will route,
-   * in their order. Obstacles and fixed copper come from this request. */
+  /** Connections, buses and DRC tolerances of the later routing requests on
+   * this board, in their order. Obstacles and fixed copper come from this
+   * request. */
   pendingRoutingAccess?: PendingRoutingAccess[]
   /** The route the previous request on this board planned for this one. The
    * caller hands it over unchanged; it is used only when its key is this
@@ -122,6 +123,20 @@ export interface SimpleRouteJson {
 export type PendingRoutingAccess = Pick<
   SimpleRouteJson,
   "connections" | "buses"
+> & {
+  /** Tolerances of that request which differ from this request's. */
+  drcTolerances?: RoutingDrcTolerances
+}
+export type RoutingDrcTolerances = Partial<
+  Pick<
+    SimpleRouteJson,
+    | "minTraceWidth"
+    | "minViaPadDiameter"
+    | "minViaHoleDiameter"
+    | "minViaHoleEdgeToViaHoleEdgeClearance"
+    | "minTraceToPadEdgeClearance"
+    | "minBoardEdgeClearance"
+  >
 >
 /** Names one routing problem (see `getRoutingRequestKey`). Two requests with
  * the same key have the same routes. */

@@ -65,6 +65,7 @@ import {
   rematchTrappedSignalDogbones,
   type RematchedSignalDogbones,
 } from "./rematch-trapped-signal-dogbones"
+import { getNextRoutingRequest } from "./get-next-routing-request"
 import { getRoutingRequestKey } from "./get-routing-request-key"
 import { getSealedPendingPads } from "./pending-via-sites"
 import { BaseSolver } from "@tscircuit/solver-utils"
@@ -476,7 +477,10 @@ export class BusLanesPipelineSolver extends BaseSolver {
   private *planNextRequest(): Generator<void, void> {
     const [next, ...later] = this.input.pendingRoutingAccess!
     const plain = yield* this.routeChild(
-      this.getNextRequest({ ownTraces: this.traces, keepouts: [] }),
+      getNextRoutingRequest(this.input, {
+        ownTraces: this.traces,
+        keepouts: [],
+      }),
     )
     if (!plain) return
     const maxIterations = PROTECTED_ROUTE_SEARCH_FACTOR * plain.iterations
@@ -497,7 +501,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
       keepouts.push(...sealed.flatMap((pad) => pad.viaSiteKeepouts))
       protectedPcbPortIds.push(...sealed.map((pad) => pad.pcb_port_id))
       const protectedPlan = yield* this.routeChild(
-        this.getNextRequest({ ownTraces: [], keepouts }),
+        getNextRoutingRequest(this.input, { ownTraces: [], keepouts }),
         maxIterations,
       )
       const reroute =
@@ -525,29 +529,10 @@ export class BusLanesPipelineSolver extends BaseSolver {
     this.traces = ownTraces
     this.nextRequestPlannedRoute = {
       requestKey: getRoutingRequestKey(
-        this.getNextRequest({ ownTraces, keepouts: [] }),
+        getNextRoutingRequest(this.input, { ownTraces, keepouts: [] }),
         this.options,
       ),
       traces: plannedTraces,
-    }
-  }
-
-  /** The request after this one, on the board `ownTraces` leave, with
-   * `keepouts` added to its pads. */
-  private getNextRequest(params: {
-    ownTraces: Trace[]
-    keepouts: Obstacle[]
-  }): SimpleRouteJson {
-    const [next, ...later] = this.input.pendingRoutingAccess!
-    return {
-      ...this.input,
-      connections: next!.connections,
-      buses: next!.buses,
-      differentialPairs: undefined,
-      obstacles: [...this.input.obstacles, ...params.keepouts],
-      traces: [...(this.input.traces ?? []), ...params.ownTraces],
-      pendingRoutingAccess: later,
-      plannedRoute: undefined,
     }
   }
 

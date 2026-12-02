@@ -16,8 +16,9 @@ const requestCollections = new Set([
  * Two requests with the same key have the same routes.
  *
  * Supplied traces count by geometry alone, so labels a caller adds to them
- * (ids, `isFixed`) do not change the key. A route already planned for the
- * request and the time budget are not part of the problem. */
+ * (ids, `isFixed`) do not change the key. Rules count by name and value, in
+ * whatever order the caller set them. A route already planned for the request
+ * and the time budget are not part of the problem. */
 export function getRoutingRequestKey(
   input: SimpleRouteJson,
   options: BusLanesPipelineOptions,
@@ -25,8 +26,13 @@ export function getRoutingRequestKey(
   const suppliedRoutes = (input.traces ?? [])
     .map((trace) => JSON.stringify(trace.route))
     .sort()
+  const rules = Object.entries(input)
+    .filter(
+      ([name, rule]) => rule !== undefined && !requestCollections.has(name),
+    )
+    .sort(([nameA], [nameB]) => (nameA < nameB ? -1 : 1))
   return JSON.stringify([
-    Object.entries(input).filter(([name]) => !requestCollections.has(name)),
+    rules,
     input.obstacles,
     suppliedRoutes,
     input.connections,
