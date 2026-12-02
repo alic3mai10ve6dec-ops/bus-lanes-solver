@@ -79,6 +79,7 @@ import {
 import type {
   Connection,
   Obstacle,
+  PcbPortId,
   PlannedRoute,
   SimpleRouteJson,
   SolverOptions,
@@ -480,7 +481,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
     if (!plain) return
     const maxIterations = PROTECTED_ROUTE_SEARCH_FACTOR * plain.iterations
     const keepouts: Obstacle[] = []
-    const protectedPads: string[] = []
+    const protectedPcbPortIds: PcbPortId[] = []
     let ownTraces = this.traces
     let plannedTraces = plain.traces
     for (;;) {
@@ -494,7 +495,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
       )
       if (!sealed.length) break
       keepouts.push(...sealed.flatMap((pad) => pad.viaSiteKeepouts))
-      protectedPads.push(...sealed.map((pad) => pad.port))
+      protectedPcbPortIds.push(...sealed.map((pad) => pad.pcb_port_id))
       const protectedPlan = yield* this.routeChild(
         this.getNextRequest({ ownTraces: [], keepouts }),
         maxIterations,
@@ -511,7 +512,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
         ))
       if (!reroute) {
         // No route keeps these pads open: the plain routes stay.
-        protectedPads.length = 0
+        protectedPcbPortIds.length = 0
         ownTraces = this.traces
         plannedTraces = plain.traces
         break
@@ -519,7 +520,8 @@ export class BusLanesPipelineSolver extends BaseSolver {
       ownTraces = reroute.traces
       plannedTraces = protectedPlan.traces
     }
-    if (protectedPads.length) this.stats = { ...this.stats, protectedPads }
+    if (protectedPcbPortIds.length)
+      this.stats = { ...this.stats, protectedPcbPortIds }
     this.traces = ownTraces
     this.nextRequestPlannedRoute = {
       requestKey: getRoutingRequestKey(

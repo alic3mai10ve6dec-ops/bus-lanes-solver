@@ -3,10 +3,9 @@ import { expandedSignalSites } from "./expanded-signal-sites"
 import { GridVisibilitySearch } from "./grid-visibility"
 import { packageApproachRegions } from "./package-approach-regions"
 import { getPackagePadFrame } from "./package-pad-frame"
-import type { Connection, Obstacle, SimpleRouteJson } from "./types"
+import type { Connection, Obstacle, PcbPortId, SimpleRouteJson } from "./types"
 import { VectorScene, fixedCopper } from "./vector-scene"
 
-type PcbPortId = string
 type NativePad = Obstacle & {
   circuitJsonMetadata?: { pcb_port_id?: PcbPortId }
 }

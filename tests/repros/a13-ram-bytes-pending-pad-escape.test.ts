@@ -17,9 +17,6 @@ import type { Terminal } from "../../lib/types"
 import { nativeValidationSrj } from "../fixtures/expect-completed-routing"
 import { getPadEscape } from "../../lib/pad-escape"
 
-/** What a later Core routing phase still routes on this board. */
-type LaterPhase = Pick<SimpleRouteJson, "connections" | "buses">
-type PhaseRequest = SimpleRouteJson & { pendingRoutingAccess: LaterPhase[] }
 type SealedPad = { connection: Connection; terminal: Terminal }
 
 // Olimex A13 DDR3, Core's `routing` attempt: the request Core hands to the
@@ -36,20 +33,20 @@ const ramByte0Request = JSON.parse(
   gunzipSync(
     readFileSync(fixtureUrl("ram-byte0-request.srj.json.gz")),
   ).toString(),
-) as PhaseRequest
+) as SimpleRouteJson
 const fixedConnections = JSON.parse(
   readFileSync(fixtureUrl("fixed-connections.json"), "utf8"),
 ) as Connection[]
 
 test("A13 RAM bytes leave every pad of the remaining phase an escape", async (): Promise<void> => {
-  const [ramByte1Phase, remainingPhase] = ramByte0Request.pendingRoutingAccess
+  const [ramByte1Phase, remainingPhase] = ramByte0Request.pendingRoutingAccess!
   // Core hands each phase request to the solver without options.
   const first = new BusLanesPipelineSolver(ramByte0Request)
   first.solve()
   expect(first.error).toBeNull()
   expect(first.solved).toBe(true)
 
-  const ramByte1Request: PhaseRequest = {
+  const ramByte1Request: SimpleRouteJson = {
     ...ramByte0Request,
     connections: ramByte1Phase!.connections,
     buses: ramByte1Phase!.buses,
@@ -64,7 +61,10 @@ test("A13 RAM bytes leave every pad of the remaining phase an escape", async ():
   expect(second.solved).toBe(true)
   // The first byte planned the second, found the two pads the pair would
   // seal, and rerouted itself around a plan that keeps a via site of each.
-  expect(first.stats.protectedPads).toEqual(["pcb_port_76", "pcb_port_15"])
+  expect(first.stats.protectedPcbPortIds).toEqual([
+    "pcb_port_76",
+    "pcb_port_15",
+  ])
   expect(second.stats.reusedPlannedRoute).toBe(true)
 
   const routed = second.getOutput()

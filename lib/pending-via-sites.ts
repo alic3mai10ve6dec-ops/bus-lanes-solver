@@ -5,7 +5,14 @@ import {
   MAX_SITE_SURFACE_LENGTH,
 } from "./expanded-signal-sites"
 import { getPadEscape } from "./pad-escape"
-import type { Obstacle, Point, SimpleRouteJson, Terminal, Trace } from "./types"
+import type {
+  Obstacle,
+  PcbPortId,
+  Point,
+  SimpleRouteJson,
+  Terminal,
+  Trace,
+} from "./types"
 import {
   type Copper,
   clearanceToCopper,
@@ -198,7 +205,10 @@ export function createPendingViaSiteGuard(
 
 /** A pad a later request starts from that has lost every escape, with
  * keepouts covering one via site the supplied copper leaves it. */
-export type SealedPendingPad = { port: string; viaSiteKeepouts: Obstacle[] }
+export type SealedPendingPad = {
+  pcb_port_id: PcbPortId
+  viaSiteKeepouts: Obstacle[]
+}
 
 /** Pads of `input.pendingRoutingAccess` that `traces` seal: they block every
  * via site the pad had and leave it no way out on its own layer. Pads on the
@@ -226,11 +236,12 @@ export function getSealedPendingPads(
   for (const { connections } of input.pendingRoutingAccess ?? [])
     for (const connection of connections)
       for (const [end, terminal] of connection.pointsToConnect.entries()) {
-        const port = terminal.pcb_port_id
+        const { pcb_port_id } = terminal
         const pad = input.obstacles.find(
-          (o) => (o as PortPad).circuitJsonMetadata?.pcb_port_id === port,
+          (o) =>
+            (o as PortPad).circuitJsonMetadata?.pcb_port_id === pcb_port_id,
         )
-        if (!port || !pad || requestPorts.has(port)) continue
+        if (!pcb_port_id || !pad || requestPorts.has(pcb_port_id)) continue
         if (pad.layers.includes(targetLayer)) continue
         const nearbyRouted = routed.filter(
           (c) => clearanceToCopper(pad.center, pad.center, c) < reach,
@@ -241,7 +252,7 @@ export function getSealedPendingPads(
         )
         const openSites = pendingViaSites(input, rules, {
           pad,
-          port,
+          port: pcb_port_id,
           owners: pad.connectedTo,
         }).filter(
           (site) => !siteIsBlocked({ site, copper: nearbySupplied, clearance }),
@@ -266,7 +277,7 @@ export function getSealedPendingPads(
         })
         if (escape !== null) continue
         sealed.push({
-          port,
+          pcb_port_id,
           viaSiteKeepouts: getViaSiteKeepouts(openSites[0]!),
         })
       }

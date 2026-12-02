@@ -1,4 +1,5 @@
-import type { SimpleRouteJson } from "./types"
+import type { BusLanesPipelineOptions } from "./bus-lanes-pipeline-solver"
+import type { RoutingRequestKey, SimpleRouteJson } from "./types"
 
 const requestCollections = new Set([
   "obstacles",
@@ -19,8 +20,8 @@ const requestCollections = new Set([
  * request and the time budget are not part of the problem. */
 export function getRoutingRequestKey(
   input: SimpleRouteJson,
-  options: object,
-): string {
+  options: BusLanesPipelineOptions,
+): RoutingRequestKey {
   const suppliedRoutes = (input.traces ?? [])
     .map((trace) => JSON.stringify(trace.route))
     .sort()

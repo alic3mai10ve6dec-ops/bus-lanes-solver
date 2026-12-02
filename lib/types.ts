@@ -17,6 +17,7 @@ export interface Connection {
   width?: number
 }
 export type ConnectionName = Connection["name"]
+export type PcbPortId = NonNullable<Terminal["pcb_port_id"]>
 export interface BusLengthMatchingPath {
   connectionName: ConnectionName
   pcbPortIds: [string, string]
@@ -122,10 +123,13 @@ export type PendingRoutingAccess = Pick<
   SimpleRouteJson,
   "connections" | "buses"
 >
+/** Names one routing problem (see `getRoutingRequestKey`). Two requests with
+ * the same key have the same routes. */
+export type RoutingRequestKey = string
 /** A route planned for a later request, with the key of the request it
- * routes (see `getRoutingRequestKey`). */
+ * routes. */
 export interface PlannedRoute {
-  requestKey: string
+  requestKey: RoutingRequestKey
   traces: Trace[]
 }
 export interface SolverOptions {
