@@ -113,11 +113,21 @@ export interface SimpleRouteJson {
   /** Connections and buses later routing requests on this board will route,
    * in their order. Obstacles and fixed copper come from this request. */
   pendingRoutingAccess?: PendingRoutingAccess[]
+  /** The route the previous request on this board planned for this one. The
+   * caller hands it over unchanged; it is used only when its key is this
+   * request's key. */
+  plannedRoute?: PlannedRoute
 }
 export type PendingRoutingAccess = Pick<
   SimpleRouteJson,
   "connections" | "buses"
 >
+/** A route planned for a later request, with the key of the request it
+ * routes (see `getRoutingRequestKey`). */
+export interface PlannedRoute {
+  requestKey: string
+  traces: Trace[]
+}
 export interface SolverOptions {
   /** Recover narrow passages analytically after all raster layers fail. */
   analyticFallback?: boolean

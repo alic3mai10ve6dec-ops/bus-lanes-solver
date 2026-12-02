@@ -55,6 +55,8 @@ test("A13 RAM bytes leave every pad of the remaining phase an escape", async ():
     buses: ramByte1Phase!.buses,
     traces: first.getOutput().traces,
     pendingRoutingAccess: [remainingPhase!],
+    // Core hands the first byte's plan to the request it was made for.
+    plannedRoute: first.nextRequestPlannedRoute,
   }
   const second = new BusLanesPipelineSolver(ramByte1Request)
   second.solve()
@@ -63,7 +65,7 @@ test("A13 RAM bytes leave every pad of the remaining phase an escape", async ():
   // The first byte planned the second, found the two pads the pair would
   // seal, and rerouted itself around a plan that keeps a via site of each.
   expect(first.stats.protectedPads).toEqual(["pcb_port_76", "pcb_port_15"])
-  expect(second.stats.reusedNextRequestPlan).toBe(true)
+  expect(second.stats.reusedPlannedRoute).toBe(true)
 
   const routed = second.getOutput()
   expect(routed.traces).toHaveLength(32)

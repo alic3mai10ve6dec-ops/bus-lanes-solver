@@ -65,7 +65,7 @@ import {
   rematchTrappedSignalDogbones,
   type RematchedSignalDogbones,
 } from "./rematch-trapped-signal-dogbones"
-import { storeNextRequestPlan, takeNextRequestPlan } from "./next-request-plan"
+import { getRoutingRequestKey } from "./get-routing-request-key"
 import { getSealedPendingPads } from "./pending-via-sites"
 import { BaseSolver } from "@tscircuit/solver-utils"
 import {
@@ -79,6 +79,7 @@ import {
 import type {
   Connection,
   Obstacle,
+  PlannedRoute,
   SimpleRouteJson,
   SolverOptions,
   Terminal,
@@ -149,7 +150,10 @@ export class BusLanesPipelineSolver extends BaseSolver {
   private routingDeadline = Infinity
   private nativeGroupsActive = false
   private acceptedTraces?: Trace[]
-  /** The route an earlier request on this board planned for this one. */
+  /** The route this request planned for the next one on its board, once
+   * solved. The caller hands it to that request as `plannedRoute`. */
+  nextRequestPlannedRoute?: PlannedRoute
+  /** `input.plannedRoute`, when it was planned for exactly this request. */
   private plannedTraces?: Trace[]
   private nextRequestPlanning?: Generator<void, void>
   private envelopeOptimization?: Generator<void, void>
@@ -447,7 +451,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
     maxIterations = Infinity,
   ): Generator<void, BusLanesPipelineSolver | null> {
     const solver = new BusLanesPipelineSolver(
-      { ...request, pendingRoutingAccess: undefined },
+      { ...request, pendingRoutingAccess: undefined, plannedRoute: undefined },
       {
         ...this.options,
         maxRoutingTimeMs: Number.isFinite(this.routingDeadline)
@@ -470,26 +474,15 @@ export class BusLanesPipelineSolver extends BaseSolver {
    * is planned again and this bus is rerouted around the plan. */
   private *planNextRequest(): Generator<void, void> {
     const [next, ...later] = this.input.pendingRoutingAccess!
-    const supplied = this.input.traces ?? []
-    const nextRequest = (
-      own: Trace[],
-      keepouts: Obstacle[] = [],
-    ): SimpleRouteJson => ({
-      ...this.input,
-      connections: next!.connections,
-      buses: next!.buses,
-      differentialPairs: undefined,
-      obstacles: [...this.input.obstacles, ...keepouts],
-      traces: [...supplied, ...own],
-      pendingRoutingAccess: later,
-    })
-    const plain = yield* this.routeChild(nextRequest(this.traces))
+    const plain = yield* this.routeChild(
+      this.getNextRequest({ ownTraces: this.traces, keepouts: [] }),
+    )
     if (!plain) return
     const maxIterations = PROTECTED_ROUTE_SEARCH_FACTOR * plain.iterations
     const keepouts: Obstacle[] = []
     const protectedPads: string[] = []
-    let own = this.traces
-    let planned = plain.traces
+    let ownTraces = this.traces
+    let plannedTraces = plain.traces
     for (;;) {
       const sealed = getSealedPendingPads(
         {
@@ -497,13 +490,13 @@ export class BusLanesPipelineSolver extends BaseSolver {
           connections: [...this.input.connections, ...next!.connections],
           pendingRoutingAccess: later,
         },
-        [...own, ...planned],
+        [...ownTraces, ...plannedTraces],
       )
       if (!sealed.length) break
       keepouts.push(...sealed.flatMap((pad) => pad.viaSiteKeepouts))
       protectedPads.push(...sealed.map((pad) => pad.port))
       const protectedPlan = yield* this.routeChild(
-        nextRequest([], keepouts),
+        this.getNextRequest({ ownTraces: [], keepouts }),
         maxIterations,
       )
       const reroute =
@@ -512,25 +505,48 @@ export class BusLanesPipelineSolver extends BaseSolver {
           {
             ...this.input,
             obstacles: [...this.input.obstacles, ...keepouts],
-            traces: [...supplied, ...protectedPlan.traces],
+            traces: [...(this.input.traces ?? []), ...protectedPlan.traces],
           },
           maxIterations,
         ))
       if (!reroute) {
         // No route keeps these pads open: the plain routes stay.
-        storeNextRequestPlan(
-          nextRequest(this.traces),
-          this.options,
-          plain.traces,
-        )
-        return
+        protectedPads.length = 0
+        ownTraces = this.traces
+        plannedTraces = plain.traces
+        break
       }
-      own = reroute.traces
-      planned = protectedPlan.traces
+      ownTraces = reroute.traces
+      plannedTraces = protectedPlan.traces
     }
     if (protectedPads.length) this.stats = { ...this.stats, protectedPads }
-    this.traces = own
-    storeNextRequestPlan(nextRequest(own), this.options, planned)
+    this.traces = ownTraces
+    this.nextRequestPlannedRoute = {
+      requestKey: getRoutingRequestKey(
+        this.getNextRequest({ ownTraces, keepouts: [] }),
+        this.options,
+      ),
+      traces: plannedTraces,
+    }
+  }
+
+  /** The request after this one, on the board `ownTraces` leave, with
+   * `keepouts` added to its pads. */
+  private getNextRequest(params: {
+    ownTraces: Trace[]
+    keepouts: Obstacle[]
+  }): SimpleRouteJson {
+    const [next, ...later] = this.input.pendingRoutingAccess!
+    return {
+      ...this.input,
+      connections: next!.connections,
+      buses: next!.buses,
+      differentialPairs: undefined,
+      obstacles: [...this.input.obstacles, ...params.keepouts],
+      traces: [...(this.input.traces ?? []), ...params.ownTraces],
+      pendingRoutingAccess: later,
+      plannedRoute: undefined,
+    }
   }
 
   private sharedPackages?: Generator<void, RepairedBusDogbones | null>
@@ -589,7 +605,12 @@ export class BusLanesPipelineSolver extends BaseSolver {
     this.routingInput = routingInput
     this.options = { smoothTuning: true, denseSearch: true, ...options }
     this.stats = { carrierStrategy: this.carrierStrategy.name }
-    this.plannedTraces = takeNextRequestPlan(this.input, this.options)
+    const plannedRoute = this.input.plannedRoute
+    if (
+      plannedRoute &&
+      plannedRoute.requestKey === getRoutingRequestKey(this.input, this.options)
+    )
+      this.plannedTraces = plannedRoute.traces
     // Surface routing negotiates carrier layers and owned approaches before
     // matching and control repair. Its aggregate work reserve includes those
     // stages; an explicitly supplied search budget remains authoritative.
@@ -1458,7 +1479,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
     if (this.plannedTraces) {
       this.acceptedTraces = this.plannedTraces
       this.plannedTraces = undefined
-      this.stats = { ...this.stats, reusedNextRequestPlan: true }
+      this.stats = { ...this.stats, reusedPlannedRoute: true }
       this.finishAccepted(false)
       return
     }

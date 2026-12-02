@@ -1,0 +1,37 @@
+import type { SimpleRouteJson } from "./types"
+
+const requestCollections = new Set([
+  "obstacles",
+  "traces",
+  "connections",
+  "buses",
+  "differentialPairs",
+  "pendingRoutingAccess",
+  "plannedRoute",
+])
+
+/** Identifies a routing problem: its rules, pads, supplied copper, the
+ * connections to route, the requests still to come and the solver options.
+ * Two requests with the same key have the same routes.
+ *
+ * Supplied traces count by geometry alone, so labels a caller adds to them
+ * (ids, `isFixed`) do not change the key. A route already planned for the
+ * request and the time budget are not part of the problem. */
+export function getRoutingRequestKey(
+  input: SimpleRouteJson,
+  options: object,
+): string {
+  const suppliedRoutes = (input.traces ?? [])
+    .map((trace) => JSON.stringify(trace.route))
+    .sort()
+  return JSON.stringify([
+    Object.entries(input).filter(([name]) => !requestCollections.has(name)),
+    input.obstacles,
+    suppliedRoutes,
+    input.connections,
+    input.buses ?? [],
+    input.differentialPairs ?? [],
+    input.pendingRoutingAccess ?? [],
+    { ...options, maxRoutingTimeMs: undefined },
+  ])
+}
