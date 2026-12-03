@@ -86,6 +86,9 @@ export function tuneSmoothLengths(
     /** With keepPendingViaSites: a site Core reserved for the pad's net counts
      * as one, not only the solver's own sites beside the pad. */
     countReservedViaSites?: boolean
+    /** Every pair declares an uncoupled budget, so the lanes may be rebuilt
+     * with minimum-clearance bends like an unpaired bus. */
+    pairsAllowUncoupledLength?: boolean
   } = {},
 ) {
   let attempted = 0
@@ -451,8 +454,8 @@ export function tuneSmoothLengths(
     } else if (
       !changed &&
       !allowClearanceBends &&
-      !hasCoupledPairs &&
-      !hasCoupledSections
+      (options.pairsAllowUncoupledLength ||
+        (!hasCoupledPairs && !hasCoupledSections))
     ) {
       // Larger bends in a completed neighboring bank may occupy the space a
       // blocked lane needs. Rebuild the ordinary banks from their original

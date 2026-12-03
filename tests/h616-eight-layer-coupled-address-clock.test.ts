@@ -7,9 +7,11 @@ import {
   type Connection,
   type SimpleRouteJson,
 } from "../lib"
+import { pairCouplingReports } from "../lib/pair-coupling"
+import { expectCompletedRoutingWithSuppliedCopper } from "./fixtures/expect-completed-routing"
 import { expectEightLayerDdrSnapshot } from "./fixtures/expect-eight-layer-ddr-snapshot"
 
-test("reproduces H616 address and control lanes failing around a coupled clock pair", async (): Promise<void> => {
+test("routes H616 address and control around a coupled clock pair", async (): Promise<void> => {
   const { input, fixedConnections, circuit } = JSON.parse(
     gunzipSync(
       readFileSync(
@@ -30,17 +32,27 @@ test("reproduces H616 address and control lanes failing around a coupled clock p
   expect(input).toEqual(original)
   expect(input.connections).toHaveLength(31)
   expect(fixedConnections).toHaveLength(22)
-  expect(solver.solved).toBe(false)
-  expect(String(solver.error)).toContain("ran out of iterations")
+  expect(solver.solved).toBe(true)
+  expectCompletedRoutingWithSuppliedCopper(solver, {
+    original,
+    suppliedConnections: fixedConnections,
+  })
 
-  // The failed baseline shows the native pads and the data bytes routed
-  // before this phase, and no candidate copper.
+  const clockReports = pairCouplingReports(input, solver.traces)
+  expect(clockReports).toHaveLength(1)
+  const clockUncoupledLength = Math.max(
+    ...clockReports[0]!.conductors.map(
+      (conductor) => conductor.uncoupledLengthMm,
+    ),
+  )
+  expect(clockUncoupledLength).toBeLessThanOrEqual(7.5)
+
   await expectEightLayerDdrSnapshot({
     circuit,
-    traces: input.traces!,
+    traces: [...input.traces!, ...solver.traces],
     notes: [
-      "FAILED: 0/31 address, control and clock lanes accepted: ran out of iterations",
-      "Clock pair must leave at most 7.5 mm uncoupled",
+      "31/31 address, control and clock lanes routed within 0.8 mm of the clock; DRC passed",
+      `Clock pair uncoupled ${clockUncoupledLength.toFixed(1)} mm of 7.5 mm`,
     ],
     testPath: import.meta.path,
     // The address lanes run below the pad rows the data bytes use.
