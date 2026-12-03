@@ -7,8 +7,8 @@ function reserveSkewRoundoff(limit: number): number {
   return limit - margin
 }
 
-/** Private targets for clearance-limited paired polygons and length-only
- * pairs of a length-matched bus, in board-world mm. Polygon cleanup, envelope
+/** Private targets for clearance-limited paired polygons and every
+ * length-matched bus, in board-world mm. Polygon cleanup, envelope
  * optimization and length tuning use small epsilons; reserve at most 1 nm
  * inside each requested skew bound so final copper also satisfies strict
  * downstream checks.
@@ -45,16 +45,16 @@ export function withSkewRoundoffReserve(
       })
     }),
   )
-  if (!affectedPairs.size) return input
-  const affectedNames = new Set(
-    [...affectedPairs].flatMap((pair) => pair.connectionNames),
+  // Every length-matched bus gets the reserve: the tuner lands within its own
+  // 1e-7 mm acceptance of the bound (route-lengths.ts), and strict downstream
+  // checks allow only 1e-9 mm, so a bus tuned exactly to its bound can fail
+  // them by a few picometres (H616 DDR_BYTE0: 0.8 mm + 1.0e-8).
+  const hasMatchedBus = input.buses?.some(
+    (bus) => bus.maxLengthSkew !== undefined,
   )
+  if (!affectedPairs.size && !hasMatchedBus) return input
   const buses = input.buses?.map((bus) => {
     if (bus.maxLengthSkew === undefined) return bus
-    const includesAffectedPair = bus.connectionNames.some((name) =>
-      affectedNames.has(name),
-    )
-    if (!includesAffectedPair) return bus
     const maxLengthSkew = reserveSkewRoundoff(bus.maxLengthSkew)
     return { ...bus, maxLengthSkew }
   })
