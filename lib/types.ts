@@ -17,6 +17,7 @@ export interface Connection {
   width?: number
 }
 export type ConnectionName = Connection["name"]
+export type PcbPortId = NonNullable<Terminal["pcb_port_id"]>
 export interface BusLengthMatchingPath {
   connectionName: ConnectionName
   pcbPortIds: [string, string]
@@ -110,6 +111,41 @@ export interface SimpleRouteJson {
     traceGap?: number
     maxUncoupledLength?: number
   }>
+  /** Connections, buses and DRC tolerances of the later routing requests on
+   * this board, in their order. Obstacles and fixed copper come from this
+   * request. */
+  pendingRoutingAccess?: PendingRoutingAccess[]
+  /** The route the previous request on this board planned for this one. The
+   * caller hands it over unchanged; it is used only when its key is this
+   * request's key. */
+  plannedRoute?: PlannedRoute
+}
+export type PendingRoutingAccess = Pick<
+  SimpleRouteJson,
+  "connections" | "buses"
+> & {
+  /** Tolerances of that request which differ from this request's. */
+  drcTolerances?: RoutingDrcTolerances
+}
+export type RoutingDrcTolerances = Partial<
+  Pick<
+    SimpleRouteJson,
+    | "minTraceWidth"
+    | "minViaPadDiameter"
+    | "minViaHoleDiameter"
+    | "minViaHoleEdgeToViaHoleEdgeClearance"
+    | "minTraceToPadEdgeClearance"
+    | "minBoardEdgeClearance"
+  >
+>
+/** Names one routing problem (see `getRoutingRequestKey`). Two requests with
+ * the same key have the same routes. */
+export type RoutingRequestKey = string
+/** A route planned for a later request, with the key of the request it
+ * routes. */
+export interface PlannedRoute {
+  requestKey: RoutingRequestKey
+  traces: Trace[]
 }
 export interface SolverOptions {
   /** Recover narrow passages analytically after all raster layers fail. */

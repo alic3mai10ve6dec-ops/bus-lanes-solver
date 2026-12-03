@@ -17,7 +17,7 @@ import {
 import { getConnectedPadGroups } from "../../lib/connected-pad-groups"
 import type { Obstacle } from "../../lib/types"
 import { nativeValidationSrj } from "../fixtures/expect-completed-routing"
-import { getPadEscape } from "../fixtures/pad-escapes"
+import { getPadEscape } from "../../lib/pad-escape"
 
 type PortPad = Obstacle & { circuitJsonMetadata?: { pcb_port_id?: string } }
 type PendingPad = { pad: PortPad; net: string; connection: Connection }
