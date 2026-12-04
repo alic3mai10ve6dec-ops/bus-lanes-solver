@@ -83,6 +83,9 @@ export function tuneSmoothLengths(
     /** Completed-bus matching: a bank must leave every pad of a net routed by
      * a later request at least one via site it still had. */
     keepPendingViaSites?: boolean
+    /** With keepPendingViaSites: a site Core reserved for the pad's net counts
+     * as one, not only the solver's own sites beside the pad. */
+    countReservedViaSites?: boolean
   } = {},
 ) {
   let attempted = 0
@@ -378,7 +381,11 @@ export function tuneSmoothLengths(
         [...fixed, ...result.flatMap(routeCopper)],
       )
       const keepsPendingViaSites = options.keepPendingViaSites
-        ? createPendingViaSiteGuard(input, result)
+        ? createPendingViaSiteGuard({
+            input,
+            traces: result,
+            countReservedSites: options.countReservedViaSites ?? false,
+          })
         : () => true
       let next: Trace | undefined
       if (!options.candidateScore)
