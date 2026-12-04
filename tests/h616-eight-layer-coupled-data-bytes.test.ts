@@ -3,9 +3,12 @@ import { readFileSync } from "node:fs"
 import { gunzipSync } from "node:zlib"
 import type { AnyCircuitElement } from "circuit-json"
 import { BusLanesPipelineSolver, type SimpleRouteJson } from "../lib"
+import { pairCouplingReports } from "../lib/pair-coupling"
+import { busLengthReports } from "../lib/route-lengths"
+import { expectCompletedRouting } from "./fixtures/expect-completed-routing"
 import { expectEightLayerDdrSnapshot } from "./fixtures/expect-eight-layer-ddr-snapshot"
 
-test("reproduces H616 strobe pairs routed apart beyond their uncoupled budget", async (): Promise<void> => {
+test("routes both H616 strobe pairs coupled within their uncoupled budget", async (): Promise<void> => {
   const { input, circuit } = JSON.parse(
     gunzipSync(
       readFileSync(
@@ -21,20 +24,31 @@ test("reproduces H616 strobe pairs routed apart beyond their uncoupled budget", 
   solver.solve()
   expect(input).toEqual(original)
   expect(input.connections).toHaveLength(22)
-  // The routed strobe pairs leave more than 7.5 mm uncoupled, so the final
-  // check rejects the whole phase.
-  expect(solver.solved).toBe(false)
-  expect(String(solver.error)).toContain(
-    "Final pair spacing or uncoupled length violation",
-  )
+  expect(solver.solved).toBe(true)
+  expectCompletedRouting(solver, original)
 
-  // The failed baseline shows the native pads and no candidate copper.
+  // Longest uncoupled rail of each strobe pair, in the pairs' declared order.
+  const uncoupledLengths = pairCouplingReports(input, solver.traces).map(
+    (report) =>
+      Math.max(
+        ...report.conductors.map((conductor) => conductor.uncoupledLengthMm),
+      ),
+  )
+  expect(uncoupledLengths).toHaveLength(2)
+  expect(Math.max(...uncoupledLengths)).toBeLessThanOrEqual(7.5)
+  const byteSkews = busLengthReports(input, solver.traces).filter(
+    (report) => report.toleranceMm !== null,
+  )
+  expect(byteSkews).toHaveLength(2)
+  for (const report of byteSkews)
+    expect(report.skewMm!).toBeLessThanOrEqual(report.toleranceMm!)
+
   await expectEightLayerDdrSnapshot({
     circuit,
-    traces: [],
+    traces: solver.traces,
     notes: [
-      "FAILED: 0/22 data lanes accepted: final pair spacing or uncoupled length violation",
-      "DQS pairs must leave at most 7.5 mm uncoupled",
+      "22/22 data lanes routed; DRC passed",
+      `DQS pairs uncoupled ${uncoupledLengths.map((lengthMm) => lengthMm.toFixed(1)).join(" / ")} mm of 7.5 mm. Bytes strictly within 0.8 mm: yes, yes`,
     ],
     testPath: import.meta.path,
     viewport: { minX: -16, maxX: 6, minY: 8, maxY: 21 },

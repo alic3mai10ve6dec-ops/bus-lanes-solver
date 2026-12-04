@@ -20,6 +20,7 @@ import {
 import { withInferredSurfaceLayers } from "./effective-carrier-layers"
 import { withSkewRoundoffReserve } from "./skew-roundoff-reserve"
 import { initialSignalDogbones } from "./initial-signal-dogbones"
+import { resiteUncoupledPairDogbones } from "./resite-uncoupled-pair-dogbones"
 import { routeMultiTerminalBuses } from "./route-multi-terminal-buses"
 import { routeGeneratedSignalSites } from "./route-generated-signal-sites"
 import { independentBusGroups } from "./route-independent-buses"
@@ -550,6 +551,13 @@ export class BusLanesPipelineSolver extends BaseSolver {
   private remainingInput?: SimpleRouteJson
   private followingInput?: SimpleRouteJson
   private siteRematch?: Generator<void, RematchedSignalDogbones>
+  // Pairs with an uncoupled budget: re-site fresh dogbones that leave no
+  // coupled corridor out of the package before the first negotiation.
+  private initialPairResite?: Generator<void, RematchedSignalDogbones>
+  private initialPairResiteContext?: {
+    laneInput: SimpleRouteJson
+    terminalLayers: Map<ConnectionName, string[]>
+  }
   private packageCoupling?: Generator<void, Trace[]>
   private terminalLayers = new Map<string, string[]>()
   private hasNativeCarrierAlternatives = false
@@ -762,6 +770,8 @@ export class BusLanesPipelineSolver extends BaseSolver {
     this.packageCoupling = undefined
     this.siteRematch?.return({ connections: [], escapes: [] })
     this.siteRematch = undefined
+    this.initialPairResite?.return({ connections: [], escapes: [] })
+    this.initialPairResite = undefined
     this.child?.tryFinalAcceptance()
     this.failureCode = "search_budget_exhausted"
     this.traces = []
@@ -802,6 +812,8 @@ export class BusLanesPipelineSolver extends BaseSolver {
     this.packageCoupling = undefined
     this.siteRematch?.return({ connections: [], escapes: [] })
     this.siteRematch = undefined
+    this.initialPairResite?.return({ connections: [], escapes: [] })
+    this.initialPairResite = undefined
     this.child?.tryFinalAcceptance()
     this.child = undefined
     this.escapes = []
@@ -1115,21 +1127,22 @@ export class BusLanesPipelineSolver extends BaseSolver {
         this.routingInput.minTraceWidth,
     )
     // The shared site matcher uses a conservative width while reserving sites.
+    const dogboneOptions = {
+      targetLayers: targets,
+      viaDiameter: this.routingInput.minViaPadDiameter ?? 0.6,
+      viaHoleDiameter: this.routingInput.minViaHoleDiameter ?? 0.3,
+      traceWidth: Math.max(this.routingInput.minTraceWidth, ...widths),
+      clearance:
+        this.routingInput.minTraceToPadEdgeClearance ??
+        this.routingInput.defaultObstacleMargin ??
+        0.075,
+      boardEdgeClearance: this.routingInput.minBoardEdgeClearance,
+      holeToHoleClearance:
+        this.routingInput.minViaHoleEdgeToViaHoleEdgeClearance,
+    }
     const result = initialSignalDogbones(
       this.routingInput,
-      {
-        targetLayers: targets,
-        viaDiameter: this.routingInput.minViaPadDiameter ?? 0.6,
-        viaHoleDiameter: this.routingInput.minViaHoleDiameter ?? 0.3,
-        traceWidth: Math.max(this.routingInput.minTraceWidth, ...widths),
-        clearance:
-          this.routingInput.minTraceToPadEdgeClearance ??
-          this.routingInput.defaultObstacleMargin ??
-          0.075,
-        boardEdgeClearance: this.routingInput.minBoardEdgeClearance,
-        holeToHoleClearance:
-          this.routingInput.minViaHoleEdgeToViaHoleEdgeClearance,
-      },
+      dogboneOptions,
       this.attempt,
     )
     this.escapes = result.traces.map((t) => ({
@@ -1483,6 +1496,19 @@ export class BusLanesPipelineSolver extends BaseSolver {
         this.childOptions(true),
         terminalLayers,
       )
+    } else if (
+      laneInput.differentialPairs?.some(
+        (pair) => pair.maxUncoupledLength !== undefined,
+      )
+    ) {
+      this.initialPairResite = resiteUncoupledPairDogbones({
+        nativeInput: this.routingInput,
+        laneInput,
+        escapes: this.escapes,
+        dogboneOptions,
+      })
+      this.initialPairResiteContext = { laneInput, terminalLayers }
+      return
     } else
       this.child = new BusLanesSolver(
         laneInput,
@@ -1605,8 +1631,35 @@ export class BusLanesPipelineSolver extends BaseSolver {
         this.siteRematch = undefined
         return
       }
-      if (!this.child && !this.backwardPackages && !this.sharedPackages)
+      if (this.initialPairResite) {
+        const step = this.initialPairResite.next()
+        this.phase = "resite_pair_dogbones"
+        if (!step.done) return
+        this.initialPairResite = undefined
+        const { laneInput, terminalLayers } = this.initialPairResiteContext!
+        this.initialPairResiteContext = undefined
+        this.escapes = step.value.escapes
+        const input = {
+          ...laneInput,
+          connections: step.value.connections,
+          traces: [...(this.routingInput.traces ?? []), ...this.escapes],
+        }
+        this.child = new BusLanesSolver(
+          input,
+          this.childOptions(),
+          terminalLayers,
+        )
+        this.child.MAX_ITERATIONS = getProvisionalCarrierSearchIterations({
+          input,
+          availableIterations: this.child.MAX_ITERATIONS,
+          canNegotiateGeneratedSites: this.canNegotiateGeneratedSites,
+        })
+        return
+      }
+      if (!this.child && !this.backwardPackages && !this.sharedPackages) {
         this.prepare()
+        if (this.initialPairResite) return
+      }
       if (this.sharedPackages) {
         this.phase = "route_shared_layers"
         const state = this.sharedPackages.next()
@@ -1796,6 +1849,8 @@ export class BusLanesPipelineSolver extends BaseSolver {
       this.surfaceFinishing = undefined
       this.siteRematch?.return({ connections: [], escapes: [] })
       this.siteRematch = undefined
+      this.initialPairResite?.return({ connections: [], escapes: [] })
+      this.initialPairResite = undefined
       this.attempt++
       if (
         this.options.fanout !== "none" &&
