@@ -1,4 +1,8 @@
 import { effectiveCarrierLayers } from "./effective-carrier-layers"
+import {
+  getLengthOnlyPairsOfMatchedBuses,
+  getSharedLayersOfLengthOnlyPairs,
+} from "./length-only-pairs-of-matched-buses"
 import { nativeGroupsEligible, routeNativeGroups } from "./route-native-groups"
 import {
   pinnedNativeBusesEligible,
@@ -79,6 +83,7 @@ import {
 } from "./bus-lanes-solver"
 import type {
   Connection,
+  ConnectionName,
   Obstacle,
   PcbPortId,
   PlannedRoute,
@@ -1159,6 +1164,14 @@ export class BusLanesPipelineSolver extends BaseSolver {
     // Existing handoffs retain their manufactured copper and reachable layers.
     const terminalLayers = new Map<string, string[]>()
     this.hasNativeCarrierAlternatives = false
+    // Length-only pairs of a matched bus are negotiated as two separate
+    // lanes. Both legs are offered only the layers they share; lane
+    // negotiation and its candidate selection keep the two on one layer.
+    const lengthOnlyPairs = getLengthOnlyPairsOfMatchedBuses(this.routingInput)
+    const lengthOnlyPartners = new Set(
+      lengthOnlyPairs.flatMap((pair) => pair.connectionNames),
+    )
+    const partnerLayers = new Map<ConnectionName, string[]>()
     for (const connection of this.routingInput.connections) {
       const explicitPadLayer = connection.pointsToConnect.every((point) =>
         this.routingInput.allowedLayers?.includes(point.layer),
@@ -1209,8 +1222,28 @@ export class BusLanesPipelineSolver extends BaseSolver {
       )
       if (available.length < supported.length)
         this.hasNativeCarrierAlternatives = true
-      if (available.length > 1) terminalLayers.set(connection.name, available)
+      if (lengthOnlyPartners.has(connection.name))
+        partnerLayers.set(connection.name, available)
+      else if (available.length > 1)
+        terminalLayers.set(connection.name, available)
     }
+    // A leg whose approach is fixed (supplied copper, or a net with more pads)
+    // runs on the layer its escape ends on, so its partner is offered that.
+    for (const connection of result.connections) {
+      const point = connection.pointsToConnect[0]
+      if (
+        lengthOnlyPartners.has(connection.name) &&
+        !partnerLayers.has(connection.name) &&
+        point &&
+        "layer" in point
+      )
+        partnerLayers.set(connection.name, [point.layer])
+    }
+    for (const [name, shared] of getSharedLayersOfLengthOnlyPairs({
+      pairs: lengthOnlyPairs,
+      reachableLayers: partnerLayers,
+    }))
+      terminalLayers.set(name, shared)
     this.terminalLayers = terminalLayers
     const laneInput: SimpleRouteJson = {
       ...this.routingInput,

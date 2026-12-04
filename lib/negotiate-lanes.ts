@@ -12,6 +12,7 @@ import { length } from "./geometry"
 import { RouteConflictIndex } from "./route-conflict-index"
 import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
 import { repairLaneClosures } from "./repair-lane-closures"
+import { getLengthOnlyPairsOfMatchedBuses } from "./length-only-pairs-of-matched-buses"
 import type {
   SimpleRouteJson,
   Connection,
@@ -74,6 +75,16 @@ export function* negotiateLanes({
       p.connectionNames.every((n) => connections.some((c) => c.name === n)),
   )
   const pairedNames = new Set(pairs.flatMap((p) => p.connectionNames))
+  // Each leg of a length-only pair follows the layer its partner is routed on.
+  const lengthOnlyPartner = new Map<ConnectionName, ConnectionName>(
+    getLengthOnlyPairsOfMatchedBuses(input).flatMap((pair) => {
+      const [first, second] = pair.connectionNames
+      return [
+        [first!, second!],
+        [second!, first!],
+      ]
+    }),
+  )
   const units = [
     ...pairs.map((pair) => ({
       pair,
@@ -108,6 +119,9 @@ export function* negotiateLanes({
   const candidates = new RouteCandidatePool(clearance, 240)
   const conflicts = new RouteConflictIndex()
   const unitNames = units.map((unit) => unit.connections[0].name)
+  for (const [leg, partner] of lengthOnlyPartner)
+    if (unitNames.includes(leg) && unitNames.includes(partner))
+      candidates.keepOnOneLayer(leg, partner)
   const matchingGroups = [
     ...(input.buses ?? []).map((bus) =>
       units
@@ -191,12 +205,18 @@ export function* negotiateLanes({
         routed.has(c.name) ? [routed.get(c.name)!] : [],
       )
       for (const c of unit.connections) routed.delete(c.name)
+      const partnerName = lengthOnlyPartner.get(connection.name)
+      const partner =
+        partnerName === undefined ? undefined : routed.get(partnerName)
+      const partnerLayer = partner && (partner.route[0] as Wire).layer
       const available = terminalLayers
         .get(connection.name)
-        ?.filter((layer) =>
-          unit.connections.every((c) =>
-            terminalLayers.get(c.name)?.includes(layer),
-          ),
+        ?.filter(
+          (layer) =>
+            unit.connections.every((c) =>
+              terminalLayers.get(c.name)?.includes(layer),
+            ) &&
+            (partnerLayer === undefined || layer === partnerLayer),
         ) ?? [connection.pointsToConnect[0].layer]
       const projected = previous.length
         ? previous

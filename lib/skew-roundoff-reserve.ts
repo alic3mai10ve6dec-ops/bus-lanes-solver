@@ -1,4 +1,5 @@
 import type { SimpleRouteJson } from "./types"
+import { getLengthOnlyPairsOfMatchedBuses } from "./length-only-pairs-of-matched-buses"
 import { pairedArcNeedsTangents } from "./paired-arc-sampling"
 
 function reserveSkewRoundoff(limit: number): number {
@@ -6,21 +7,27 @@ function reserveSkewRoundoff(limit: number): number {
   return limit - margin
 }
 
-/** Private targets for clearance-limited paired polygons, in board-world mm. Polygon cleanup and envelope
- * optimization use small geometric epsilons; reserve at most 1 nm inside each
- * requested skew bound so final copper also satisfies strict downstream checks.
+/** Private targets for clearance-limited paired polygons and length-only
+ * pairs of a length-matched bus, in board-world mm. Polygon cleanup, envelope
+ * optimization and length tuning use small epsilons; reserve at most 1 nm
+ * inside each requested skew bound so final copper also satisfies strict
+ * downstream checks.
  * Public input, output constraints and physical clearances remain unchanged. */
 export function withSkewRoundoffReserve(
   input: SimpleRouteJson,
 ): SimpleRouteJson {
   const clearance =
     input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
+  const lengthOnlyPairsOfMatchedBuses = getLengthOnlyPairsOfMatchedBuses(input)
   const affectedPairs = new Set(
     (input.differentialPairs ?? []).filter((pair) => {
-      // Match BusLanesSolver.coupledPairs: length-only groups have no polygon.
+      // A length-only pair has no polygon (see BusLanesSolver.coupledPairs).
+      // Inside a length-matched bus its lanes are still tuned and land within
+      // the solver's own 1e-7 mm acceptance of the bound, which strict
+      // downstream checks reject. A length-only pair on its own is left as is.
       const isCoupledPair =
         pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined
-      if (!isCoupledPair) return false
+      if (!isCoupledPair) return lengthOnlyPairsOfMatchedBuses.includes(pair)
       const gap = pair.traceGap ?? clearance
       return pair.connectionNames.some((name) => {
         const connection = input.connections.find(
