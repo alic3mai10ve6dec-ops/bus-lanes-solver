@@ -29,6 +29,8 @@ type SrjNetId = string
 /** The port id of one pad in the dogbone problem that picks escape sites. */
 type EscapeReservationPortId = string
 type BoardPoint = Point
+/** A pad as Core sends it, with the port it comes from. */
+type PortPad = Obstacle & { circuitJsonMetadata?: { pcb_port_id?: string } }
 
 /** True when two board-world points are the same position. */
 function isSamePosition(a: BoardPoint, b: BoardPoint): boolean {
@@ -42,10 +44,7 @@ function getViaInPadRules(input: SimpleRouteJson): {
   viaToPadClearance: number
 } {
   return {
-    viaDiameter:
-      input.minViaPadDiameter ??
-      input.minViaDiameter ??
-      DEFAULT_VIA_DIAMETER_MM,
+    viaDiameter: input.minViaPadDiameter ?? DEFAULT_VIA_DIAMETER_MM,
     viaToPadClearance:
       input.minViaEdgeToPadEdgeClearance ??
       input.minTraceToPadEdgeClearance ??
@@ -57,9 +56,8 @@ function getViaInPadRules(input: SimpleRouteJson): {
 /**
  * Which copper of a request belongs to one net, from ids only. A pad lists
  * every id of its net in `connectedTo`, so one obstacle joins its whole net. A
- * connection joins its names, its source trace and its terminals; a supplied
- * trace joins its id, its connection, its source trace and the points it
- * connects.
+ * connection joins its name, its source trace and its terminals; a supplied
+ * trace joins its id, its connection and its source trace.
  */
 function getIdConnectivityMap(input: SimpleRouteJson): ConnectivityMap {
   const connMap = new ConnectivityMap({})
@@ -70,9 +68,6 @@ function getIdConnectivityMap(input: SimpleRouteJson): ConnectivityMap {
   const connectionIdGroups = input.connections.map((connection) =>
     [
       connection.name,
-      connection.netConnectionName,
-      connection.rootConnectionName,
-      ...(connection.mergedConnectionNames ?? []),
       connection.source_trace_id,
       ...connection.pointsToConnect.flatMap((point) => [
         point.pcb_port_id,
@@ -81,12 +76,9 @@ function getIdConnectivityMap(input: SimpleRouteJson): ConnectivityMap {
     ].filter(isId),
   )
   const traceIdGroups = (input.traces ?? []).map((trace) =>
-    [
-      trace.pcb_trace_id,
-      trace.connection_name,
-      trace.source_trace_id,
-      ...(trace.connectsTo ?? []),
-    ].filter(isId),
+    [trace.pcb_trace_id, trace.connection_name, trace.source_trace_id].filter(
+      isId,
+    ),
   )
   connMap.addConnections(
     [...obstacleIdGroups, ...connectionIdGroups, ...traceIdGroups].filter(
@@ -186,7 +178,7 @@ function isConnectedPad(
 
 /** True when this request routes from the pad. */
 function isRequestTerminalPad(
-  pad: Obstacle,
+  pad: PortPad,
   { terminals }: EscapeReservationContext,
 ): boolean {
   const padPortId = pad.circuitJsonMetadata?.pcb_port_id

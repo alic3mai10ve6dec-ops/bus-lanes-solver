@@ -5,9 +5,11 @@ import type { Obstacle, SimpleRouteJson } from "../lib/types"
 const pitch = 0.8
 const ballSize = { width: 0.4, height: 0.4 }
 
+type PortPad = Obstacle & { circuitJsonMetadata?: { pcb_port_id?: string } }
+
 // The lane leaves the centre ball; its net also has a termination pad that a
 // later phase connects.
-const laneBall: Obstacle = {
+const laneBall: PortPad = {
   type: "rect",
   layers: ["top"],
   center: { x: 0, y: 0 },
@@ -59,7 +61,7 @@ const capacitorPad: Obstacle = {
   connectedTo: ["source_net_2", "pcb_port_capacitor"],
 }
 // The far ends of the three nets, outside the package.
-const farLanePad: Obstacle = {
+const farLanePad: PortPad = {
   type: "rect",
   layers: ["top"],
   center: { x: 8, y: 0 },
@@ -96,7 +98,6 @@ const freeLoadPad: Obstacle = {
 const input: SimpleRouteJson = {
   layerCount: 4,
   minTraceWidth: 0.1,
-  minViaDiameter: 0.35,
   minViaPadDiameter: 0.35,
   minViaHoleDiameter: 0.15,
   minTraceToPadEdgeClearance: 0.1,

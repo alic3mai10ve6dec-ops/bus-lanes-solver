@@ -11,12 +11,6 @@ export interface Terminal extends Point {
 }
 export interface Connection {
   name: string
-  /** Net this connection belongs to, as the caller names it. */
-  netConnectionName?: string
-  /** Connection this one was split from. */
-  rootConnectionName?: string
-  /** Connections merged into this one. */
-  mergedConnectionNames?: string[]
   source_trace_id?: string
   pointsToConnect: Terminal[]
   nominalTraceWidth?: number
@@ -77,8 +71,6 @@ export interface Trace {
   pcb_trace_id: string
   connection_name?: string
   source_trace_id?: string
-  /** Port ids this copper connects. */
-  connectsTo?: string[]
   route: (Wire | Via)[]
 }
 export interface Obstacle {
@@ -91,8 +83,6 @@ export interface Obstacle {
   height: number
   layers: string[]
   connectedTo: string[]
-  /** Circuit JSON element this obstacle comes from. */
-  circuitJsonMetadata?: { pcb_port_id?: string }
 }
 /** Structural SimpleRouteJson boundary; unknown routing primitives are rejected. */
 export interface SimpleRouteJson {
@@ -101,8 +91,6 @@ export interface SimpleRouteJson {
   allowedLayers?: string[]
   minTraceWidth: number
   minViaPadDiameter?: number
-  /** Older name of `minViaPadDiameter`. */
-  minViaDiameter?: number
   minViaHoleDiameter?: number
   minViaHoleEdgeToViaHoleEdgeClearance?: number
   /** Whether drilled holes may overlap SMT pads (requires suitable fabrication). */
