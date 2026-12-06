@@ -8,7 +8,10 @@ test("H616 user bus request rejects a forward S-bend", () => {
   const input: SimpleRouteJson = JSON.parse(
     gunzipSync(
       readFileSync(
-        new URL("../fixtures/h616-user-buses/input.srj.json.gz", import.meta.url),
+        new URL(
+          "../fixtures/h616-user-buses/input.srj.json.gz",
+          import.meta.url,
+        ),
       ),
     ).toString(),
   )
