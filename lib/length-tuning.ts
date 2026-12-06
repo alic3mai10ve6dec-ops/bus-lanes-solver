@@ -158,9 +158,38 @@ export function tuningPathIsSelfClear(
   path: Point[],
   required: number,
 ): boolean {
+  return pathIsSelfClear({ path, required, allowDiagonalBends: false })
+}
+
+/** Completed grid copper can advance through either routing frame. Candidate
+ * tuning retains its original clearance test for allocating returning arms. */
+export function routedPathIsSelfClear(
+  path: Point[],
+  required: number,
+): boolean {
+  return pathIsSelfClear({ path, required, allowDiagonalBends: true })
+}
+
+function pathIsSelfClear({
+  path,
+  required,
+  allowDiagonalBends,
+}: {
+  path: Point[]
+  required: number
+  allowDiagonalBends: boolean
+}): boolean {
   const cumulative = [0]
   const forwardFrames = [false]
-  let octilinear = true
+  if (
+    allowDiagonalBends &&
+    path.slice(1).every((point, index) => {
+      const dx = Math.abs(point.x - path[index].x)
+      const dy = Math.abs(point.y - path[index].y)
+      return Math.min(dx, dy) < 1e-8 || Math.abs(dx - dy) < 1e-8
+    })
+  )
+    forwardFrames.push(true)
   const turning = [0]
   const unsafeBends = [0]
   for (let i = 1; i < path.length - 1; i++) {
@@ -183,15 +212,8 @@ export function tuningPathIsSelfClear(
         Number(angle > Math.PI / 8 + 1e-8 || radius < required / 2 - 1e-8),
     )
   }
-  for (let i = 1; i < path.length; i++) {
+  for (let i = 1; i < path.length; i++)
     cumulative.push(cumulative[i - 1] + distance(path[i - 1], path[i]))
-    const dx = Math.abs(path[i].x - path[i - 1].x)
-    const dy = Math.abs(path[i].y - path[i - 1].y)
-    if (Math.min(dx, dy) > 1e-8 && Math.abs(dx - dy) > 1e-8) octilinear = false
-  }
-  // Sampled tuning arcs retain their radius/turn checks. Grid bends also
-  // need the diagonal frame, since their legs can straddle a board axis.
-  if (octilinear) forwardFrames.push(true)
   const pairIsClear = (i: number, j: number) => {
     const a = path[i],
       b = path[i + 1],
@@ -221,7 +243,6 @@ export function tuningPathIsSelfClear(
     )
       return true
     if (separation >= required - 1e-8) return true
-    // Test both axes of the octilinear routing grid.
     for (const diagonal of forwardFrames) {
       let sx = 0,
         sy = 0,
@@ -231,11 +252,17 @@ export function tuningPathIsSelfClear(
           dy = path[k + 1].y - path[k].y
         if (diagonal) [dx, dy] = [dx + dy, dx - dy]
         if (Math.abs(dx) > 1e-8) {
-          if (sx && sx !== Math.sign(dx)) monotone = false
+          if (sx && sx !== Math.sign(dx)) {
+            monotone = false
+            break
+          }
           sx = Math.sign(dx)
         }
         if (Math.abs(dy) > 1e-8) {
-          if (sy && sy !== Math.sign(dy)) monotone = false
+          if (sy && sy !== Math.sign(dy)) {
+            monotone = false
+            break
+          }
           sy = Math.sign(dy)
         }
       }

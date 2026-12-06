@@ -1,4 +1,4 @@
-import { tuningPathIsSelfClear } from "./length-tuning"
+import { routedPathIsSelfClear } from "./length-tuning"
 import { traceStaysInsideOutline } from "./board-outline"
 import { nativeSignalGeometryIsValid } from "./native-signal-geometry"
 import type { SimpleRouteJson, Trace, Wire } from "./types"
@@ -26,7 +26,7 @@ export function joinedSignalGeometryIsValid(params: {
     ) {
       if (
         run.length > 1 &&
-        !tuningPathIsSelfClear(
+        !routedPathIsSelfClear(
           run,
           run.reduce((width, point) => Math.max(width, point.width), 0) +
             clearance,
@@ -39,7 +39,7 @@ export function joinedSignalGeometryIsValid(params: {
   }
   return (
     run.length < 2 ||
-    tuningPathIsSelfClear(
+    routedPathIsSelfClear(
       run,
       run.reduce((width, point) => Math.max(width, point.width), 0) + clearance,
     )

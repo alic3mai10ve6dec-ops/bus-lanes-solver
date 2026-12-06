@@ -1,6 +1,6 @@
 import { connectors } from "./vector-visibility"
 import { distance, length, simplify } from "./geometry"
-import { tuningPathIsSelfClear } from "./length-tuning"
+import { routedPathIsSelfClear } from "./length-tuning"
 import type { Point } from "./types"
 import type { VectorScene } from "./vector-scene"
 
@@ -49,8 +49,8 @@ export function reduceOrdinaryTurns(
           // progressively; requiring the entire path to be clean after the first
           // shortcut prevents either independent jog from being removed.
           if (
-            !tuningPathIsSelfClear(candidate, required) &&
-            tuningPathIsSelfClear(result, required)
+            !routedPathIsSelfClear(candidate, required) &&
+            routedPathIsSelfClear(result, required)
           )
             continue
           result = candidate
@@ -63,7 +63,7 @@ export function reduceOrdinaryTurns(
     }
     if (!changed) break
   }
-  if (!tuningPathIsSelfClear(result, scene.width / 2 + scene.margin))
+  if (!routedPathIsSelfClear(result, scene.width / 2 + scene.margin))
     return path
   if (connectorAlternative > 0) {
     // Make one explicit equal-cost choice after stable shortening. Applying it
@@ -88,7 +88,7 @@ export function reduceOrdinaryTurns(
             ]),
           )
           .filter((candidate) =>
-            tuningPathIsSelfClear(candidate, scene.width / 2 + scene.margin),
+            routedPathIsSelfClear(candidate, scene.width / 2 + scene.margin),
           )
         if (choices.length > 1)
           return choices[connectorAlternative % choices.length]
