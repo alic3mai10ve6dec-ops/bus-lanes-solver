@@ -154,7 +154,10 @@ export function tuneLengths(
 
 /** Returning arms must retain clearance; adjacent monotone corner geometry
  * belongs to the same uninterrupted copper body. */
-export function tuningPathIsSelfClear(path: Point[], required: number) {
+export function tuningPathIsSelfClear(
+  path: Point[],
+  required: number,
+): boolean {
   const cumulative = [0]
   const turning = [0]
   const unsafeBends = [0]
@@ -209,19 +212,22 @@ export function tuningPathIsSelfClear(path: Point[], required: number) {
     )
       return true
     if (separation >= required - 1e-8) return true
-    let sx = 0,
-      sy = 0
+    // Forward bends span at most a quarter turn, regardless of board orientation.
+    let reference: Point | undefined
+    let minAngle = 0
+    let maxAngle = 0
     for (let k = i; k <= j; k++) {
-      const dx = path[k + 1].x - path[k].x,
-        dy = path[k + 1].y - path[k].y
-      if (Math.abs(dx) > 1e-8) {
-        if (sx && sx !== Math.sign(dx)) return false
-        sx = Math.sign(dx)
-      }
-      if (Math.abs(dy) > 1e-8) {
-        if (sy && sy !== Math.sign(dy)) return false
-        sy = Math.sign(dy)
-      }
+      const dx = path[k + 1].x - path[k].x
+      const dy = path[k + 1].y - path[k].y
+      if (Math.hypot(dx, dy) < 1e-8) continue
+      reference ??= { x: dx, y: dy }
+      const angle = Math.atan2(
+        reference.x * dy - reference.y * dx,
+        reference.x * dx + reference.y * dy,
+      )
+      minAngle = Math.min(minAngle, angle)
+      maxAngle = Math.max(maxAngle, angle)
+      if (maxAngle - minAngle > Math.PI / 2 + 1e-8) return false
     }
     return true
   }
