@@ -1463,7 +1463,9 @@ export class BusLanesPipelineSolver extends BaseSolver {
       return
     }
     const joint =
-      this.options.denseSearch ||
+      (this.options.smoothTuning &&
+        this.options.denseSearch &&
+        (hasMaxBusLength || hasMinBusLength || hasBusLengthSkew)) ||
       (!multilayerBus &&
         (this.attempt > 0 || Math.abs(direction.x) > Math.abs(direction.y)) &&
         backwardFacingPackageTerminals({
@@ -1933,3 +1935,4 @@ export class BusLanesPipelineSolver extends BaseSolver {
     )
   }
 }
+
