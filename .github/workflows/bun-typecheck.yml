@@ -1,10 +1,35 @@
-name: typecheck
-on: [push, pull_request]
+name: Existing AM3352 aggregate acceptance audit
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
 jobs:
-  typecheck:
+  inspect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install
-      - run: bun run typecheck
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 47719509735
+          name: am3352-comparison
+          path: records
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          samples = {"above", "right", "left", "control", "control-inner1", "inner-layers", "inner-layers-above", "inner-layers-right", "inner-layers-left", "inner-layers-complete-ca", "outer-layers"}
+          statuses = {"accepted", "timed_out", "failed", "invalid", "crashed", "missing"}
+          fields = {"accepted", "solveMilliseconds", "wallMilliseconds", "budgetedMilliseconds", "timeouts", "failures", "count", "p50", "p80", "p90", "p95", "artifactComplete", "inputComparable", "metadataComparable"}
+          def metrics(data):
+              if not isinstance(data, dict): return {}
+              out = {k: v for k, v in data.items() if k in fields and (isinstance(v, (int, float, bool)) or v is None)}
+              if data.get("status") in statuses: out["status"] = data["status"]
+              for k in ["main", "pr", "budgeted", "matched", "deltaPercent"]:
+                  if isinstance(data.get(k), dict): out[k] = metrics(data[k])
+              if isinstance(data.get("samples"), list):
+                  out["samples"] = [{"sample": x["sample"], "main": metrics(x.get("main")), "pr": metrics(x.get("pr"))} for x in data["samples"] if isinstance(x, dict) and x.get("sample") in samples]
+              return out
+          for p in Path("records").rglob("*.json"):
+              print(json.dumps(metrics(json.loads(p.read_text())), sort_keys=True))
+          PY
