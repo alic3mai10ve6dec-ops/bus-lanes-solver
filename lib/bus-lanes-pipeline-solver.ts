@@ -1462,15 +1462,24 @@ export class BusLanesPipelineSolver extends BaseSolver {
       )
       return
     }
+    // Retain staged routing for pairs outside the matched buses. Otherwise,
+    // ordinary controls can negotiate space alongside the matched lanes.
+    const hasStandalonePair = (laneInput.differentialPairs ?? []).some((pair) =>
+      pair.connectionNames.every((name) => !busNames.has(name)),
+    )
     const joint =
-      !multilayerBus &&
-      (this.attempt > 0 || Math.abs(direction.x) > Math.abs(direction.y)) &&
-      backwardFacingPackageTerminals({
-        ...this.routingInput,
-        connections: this.routingInput.connections.filter((c) =>
-          busNames.has(c.name),
-        ),
-      })
+      (this.options.smoothTuning &&
+        this.options.denseSearch &&
+        !hasStandalonePair &&
+        (hasMaxBusLength || hasMinBusLength || hasBusLengthSkew)) ||
+      (!multilayerBus &&
+        (this.attempt > 0 || Math.abs(direction.x) > Math.abs(direction.y)) &&
+        backwardFacingPackageTerminals({
+          ...this.routingInput,
+          connections: this.routingInput.connections.filter((c) =>
+            busNames.has(c.name),
+          ),
+        }))
     if (matching.length && remaining.length && !joint) {
       this.remainingInput = {
         ...laneInput,
