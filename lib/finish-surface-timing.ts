@@ -4,7 +4,7 @@ import { extendPackageCoupling } from "./extend-package-coupling"
 import { exteriorPairSpacingReports } from "./exterior-pair-spacing"
 import type { FlexibleSignalState } from "./flexible-signal-state"
 import { joinSignalEscapes } from "./join-signal-escapes"
-import { tuningPathIsSelfClear } from "./length-tuning"
+import { routedPathIsSelfClear } from "./length-tuning"
 import { normalizeSurfaceCarriers } from "./normalize-surface-carriers"
 import { rebalancePairEscapes } from "./rebalance-pair-escapes"
 import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
@@ -82,7 +82,7 @@ export function* finishSurfaceTiming(
     }
     return runs.every(
       (run) =>
-        run.length < 2 || tuningPathIsSelfClear(run, run[0].width + clearance),
+        run.length < 2 || routedPathIsSelfClear(run, run[0].width + clearance),
     )
   }
   try {

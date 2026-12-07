@@ -47,7 +47,13 @@ export function* negotiateSurfaceRoutes(
   options: SurfaceNegotiationOptions = {},
 ): Generator<void, FlexibleSignalState | null> {
   const paired = new Set(
-      native.differentialPairs?.flatMap((pair) => pair.connectionNames) ?? [],
+      native.differentialPairs
+        ?.filter(
+          (pair) =>
+            pair.traceGap !== undefined ||
+            pair.maxUncoupledLength !== undefined,
+        )
+        .flatMap((pair) => pair.connectionNames) ?? [],
     ),
     timed = new Set(native.buses?.flatMap((bus) => bus.connectionNames) ?? []),
     frozen = new Set([...paired, ...(options.frozenConnectionNames ?? [])]),
@@ -176,8 +182,11 @@ export function* negotiateSurfaceRoutes(
   }
   const useHistory =
     targets.length > 0 &&
-    native.allowedLayers?.length === 1 &&
-    /^inner\d+$/.test(native.allowedLayers[0])
+    targets.every(
+      (connection) =>
+        connection.pointsToConnect[0].layer ===
+        targets[0].pointsToConnect[0].layer,
+    )
   const historyProjector = useHistory
     ? new GridHistoryProjector(
         new VectorScene(native, targets[0], native.minTraceWidth, hardCopper),
@@ -371,7 +380,7 @@ export function* negotiateSurfaceRoutes(
             hit[0].layer === targets[0].pointsToConnect[0].layer ? 0 : 1
           if (
             hit[0].layer === targets[0].pointsToConnect[0].layer ||
-            hit[0].layer === native.allowedLayers![0]
+            native.allowedLayers!.includes(hit[0].layer)
           )
             historyProjector.penalizeIntersection(
               history.values[plane],
