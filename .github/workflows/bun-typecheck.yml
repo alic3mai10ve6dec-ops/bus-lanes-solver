@@ -12,23 +12,26 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: 47719509735
-          name: am3352-comparison
+          pattern: am3352-*
           path: records
       - run: |
           python - <<'PY'
           from pathlib import Path
           import json
           samples = {"above", "right", "left", "control", "control-inner1", "inner-layers", "inner-layers-above", "inner-layers-right", "inner-layers-left", "inner-layers-complete-ca", "outer-layers"}
-          statuses = {"accepted", "timed_out", "failed", "invalid", "crashed", "missing"}
-          fields = {"accepted", "solveMilliseconds", "wallMilliseconds", "budgetedMilliseconds", "timeouts", "failures", "count", "p50", "p80", "p90", "p95", "artifactComplete", "inputComparable", "metadataComparable"}
+          statuses = {"accepted", "timed_out", "failed", "invalid", "crashed", "missing", "solved"}
+          fields = {"accepted", "solveMilliseconds", "wallMilliseconds", "budgetedMilliseconds", "timeouts", "failures", "count", "p50", "p80", "p90", "p95", "artifactComplete", "inputComparable", "metadataComparable", "solved", "valid", "complete", "matched", "inputUnchanged", "fixedPowerPreserved", "requestedSignals", "routedSignals", "fixedPowerDogbones", "fixedPowerTraces", "fixedPowerVias", "fixedPowerPadJoins", "skewMm", "toleranceMm", "milliseconds", "exitCode"}
           def metrics(data):
               if not isinstance(data, dict): return {}
               out = {k: v for k, v in data.items() if k in fields and (isinstance(v, (int, float, bool)) or v is None)}
               if data.get("status") in statuses: out["status"] = data["status"]
-              for k in ["main", "pr", "budgeted", "matched", "deltaPercent"]:
+              for k in ["main", "pr", "budgeted", "matched", "deltaPercent", "report", "validation", "fixedDrc", "combinedDrc"]:
                   if isinstance(data.get(k), dict): out[k] = metrics(data[k])
               if isinstance(data.get("samples"), list):
                   out["samples"] = [{"sample": x["sample"], "main": metrics(x.get("main")), "pr": metrics(x.get("pr"))} for x in data["samples"] if isinstance(x, dict) and x.get("sample") in samples]
+              for k in ["busLengths", "pairLengths"]:
+                  if isinstance(data.get(k), list): out[k] = [metrics(x) for x in data[k]]
+              if data.get("sample") in samples: out["sample"] = data["sample"]
               return out
           for p in Path("records").rglob("*.json"):
               print(json.dumps(metrics(json.loads(p.read_text())), sort_keys=True))
