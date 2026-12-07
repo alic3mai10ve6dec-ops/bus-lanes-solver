@@ -1,3 +1,4 @@
+import { CopperIndex } from "./copper-index"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { getCopperLayerNames } from "@tscircuit/fanout-solver"
 import { checkPcbTraceSelfShorts } from "@tscircuit/checks"
@@ -6,7 +7,7 @@ import { distance, length, simplify } from "./geometry"
 import { signalLayers } from "./flexible-signal-state"
 import { generatedEscapeHolesConflict } from "./expanded-signal-sites"
 import { joinSignalEscapes } from "./join-signal-escapes"
-import { tuningPathIsSelfClear } from "./length-tuning"
+import { routedPathIsSelfClear } from "./length-tuning"
 import { MinHeap } from "./min-heap"
 import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
 import { signalWidth } from "./repair-bus-dogbones"
@@ -20,7 +21,7 @@ import type {
   Via,
   Wire,
 } from "./types"
-import { fixedCopper, VectorScene } from "./vector-scene"
+import { copperTooClose, fixedCopper, VectorScene } from "./vector-scene"
 import { connectors } from "./vector-visibility"
 
 export interface SurfaceBridgeOptions {
@@ -155,6 +156,22 @@ export function* routeSurfaceBridge(
       maximumCarrierLength(input, connection.name),
     ),
     fixed = fixedCopper(input),
+    smtPadIndex = new CopperIndex(
+      input.allowViaInPad === true
+        ? []
+        : fixedCopper({
+            ...input,
+            traces: [],
+            obstacles: input.obstacles.filter((obstacle) => {
+              const metadata = (
+                obstacle as typeof obstacle & {
+                  circuitJsonMetadata?: { pcb_smtpad_id?: unknown }
+                }
+              ).circuitJsonMetadata
+              return typeof metadata?.pcb_smtpad_id === "string"
+            }),
+          }),
+    ),
     layers = [surface, bridge],
     carrierLayers = signalLayers(input, connection),
     scenes = layers.map(
@@ -272,6 +289,17 @@ export function* routeSurfaceBridge(
     if (lands[cell]) return lands[cell] === 1
     const at = point(cell),
       clear =
+        !smtPadIndex.some(
+          {
+            minX: at.x - hole / 2,
+            maxX: at.x + hole / 2,
+            minY: at.y - hole / 2,
+            maxY: at.y + hole / 2,
+          },
+          (pad) =>
+            physical.includes(pad.layer) &&
+            copperTooClose(at, at, pad, hole / 2 - 1e-8),
+        ) &&
         landScenes.every((scene) => scene.visible(at, at)) &&
         !oldVias.some(
           (via) =>
@@ -765,7 +793,7 @@ function materialize(
       )[0].route as Wire[]
     if (
       !scene.pathVisible(bevel) ||
-      !tuningPathIsSelfClear(
+      !routedPathIsSelfClear(
         bevel,
         width +
           (input.minTraceToPadEdgeClearance ??
