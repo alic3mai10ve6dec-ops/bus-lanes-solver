@@ -1,3 +1,4 @@
+import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import { CopperIndex } from "./copper-index"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { getCopperLayerNames } from "@tscircuit/fanout-solver"
@@ -27,6 +28,7 @@ import { connectors } from "./vector-visibility"
 export interface SurfaceBridgeOptions {
   /** Accumulated congestion cost on the native pad and carrier planes. */
   history?: {
+    layerNames?: string[]
     bounds: SimpleRouteJson["bounds"]
     step: number
     values: readonly Float32Array[]
@@ -71,22 +73,49 @@ function innerCarrier(input: SimpleRouteJson) {
     : undefined
 }
 
+function surfaceCarrierLayers({
+  input,
+  connection,
+}: {
+  input: SimpleRouteJson
+  connection: Connection
+}): string[] {
+  const native = connection.pointsToConnect[0].layer
+  const permitted = effectiveCarrierLayers(input, connection)
+  return permitted.filter(
+    (layer) =>
+      layer !== native &&
+      (/^inner\d+$/.test(layer) || permitted.includes(native)),
+  )
+}
+
 export function surfaceBridgeEligible(
   input: SimpleRouteJson,
   connection: Connection,
 ): boolean {
-  const physical = getCopperLayerNames(input.layerCount),
-    pads = connection.pointsToConnect
-  return (
-    physical.length >= 2 &&
-    pads.length === 2 &&
-    pads[0].layer === pads[1].layer &&
-    [physical[0], physical.at(-1)!].includes(pads[0].layer) &&
-    (!!innerCarrier(input) ||
-      (input.allowedLayers?.length === 2 &&
-        input.allowedLayers.includes(physical[0]) &&
-        input.allowedLayers.includes(physical.at(-1)!)))
+  const physical = getCopperLayerNames(input.layerCount)
+  const pads = connection.pointsToConnect
+  if (
+    physical.length < 2 ||
+    pads.length !== 2 ||
+    pads[0].layer !== pads[1].layer ||
+    ![physical[0], physical.at(-1)!].includes(pads[0].layer)
   )
+    return false
+  const carriers = surfaceCarrierLayers({ input, connection })
+  if (!carriers.length) return false
+  if (carriers.length === 1) return true
+  // Grouped timing keeps its existing configured carrier or bank planner.
+  const needsGroupedRouting =
+    input.buses?.some(
+      (bus) =>
+        bus.connectionNames.length > 1 && bus.maxLengthSkew !== undefined,
+    ) ||
+    input.differentialPairs?.some(
+      (pair) =>
+        pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
+    )
+  return !needsGroupedRouting
 }
 
 /** Search the native pad plane and the permitted carrier plane. An inner
@@ -100,6 +129,72 @@ export function* routeSurfaceBridge(
   connection: Connection,
   options: SurfaceBridgeOptions = {},
 ): Generator<void, SurfaceBridgeRoute | null> {
+  if (!surfaceBridgeEligible(input, connection)) return null
+  const native = connection.pointsToConnect[0].layer
+  const carriers = surfaceCarrierLayers({ input, connection })
+  const conflicts = new CopperConflictIndex()
+  const soft = options.softTraces ?? []
+  const softCopper = soft.map((trace) =>
+    fixedCopper({ ...input, obstacles: [], traces: [trace] }),
+  )
+  const clearance =
+    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
+  let best: SurfaceBridgeRoute | null = null
+  let bestConflicts = Infinity
+  let bestLength = Infinity
+  for (const carrier of carriers) {
+    let allowedLayers = [native, carrier]
+    if (/^inner\d+$/.test(carrier)) allowedLayers = [carrier]
+    let history = options.history
+    if (history?.layerNames) {
+      history = {
+        ...history,
+        layerNames: [native, carrier],
+        values: [
+          history.values[history.layerNames.indexOf(native)],
+          history.values[history.layerNames.indexOf(carrier)],
+        ],
+      }
+    }
+    const candidate = yield* routeSurfaceBridgeOnCarrier({
+      input: { ...input, allowedLayers },
+      connection,
+      options: { ...options, history },
+    })
+    if (!candidate) continue
+    if (carriers.length === 1) return candidate
+    const joined = joinSignalEscapes(candidate.carrier, candidate.escapes)
+    const copper = fixedCopper({ ...input, obstacles: [], traces: [joined] })
+    let count = 0
+    for (let index = 0; index < soft.length; index++) {
+      if (
+        conflicts.firstConflict(copper, softCopper[index], clearance - 1e-8) ||
+        generatedEscapeHolesConflict(input, [joined], [soft[index]])
+      )
+        count++
+    }
+    const routeLength = length(joined.route)
+    if (
+      count < bestConflicts ||
+      (count === bestConflicts && routeLength < bestLength)
+    ) {
+      best = candidate
+      bestConflicts = count
+      bestLength = routeLength
+    }
+    if (!count) return candidate
+  }
+  return best
+}
+function* routeSurfaceBridgeOnCarrier({
+  input,
+  connection,
+  options,
+}: {
+  input: SimpleRouteJson
+  connection: Connection
+  options: SurfaceBridgeOptions
+}): Generator<void, SurfaceBridgeRoute | null> {
   const physical = getCopperLayerNames(input.layerCount)
   if (physical.length < 2 || connection.pointsToConnect.length !== 2)
     return null
@@ -110,10 +205,7 @@ export function* routeSurfaceBridge(
   if (
     pads[1].layer !== surface ||
     ![physical[0], physical.at(-1)!].includes(surface) ||
-    (!inner &&
-      (input.allowedLayers?.length !== 2 ||
-        !input.allowedLayers.includes(surface) ||
-        !input.allowedLayers.includes(bridge)))
+    (!inner && !surfaceBridgeEligible(input, connection))
   )
     return null
   const diameter = input.minViaPadDiameter ?? 0.3,

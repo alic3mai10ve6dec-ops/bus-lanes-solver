@@ -1,3 +1,6 @@
+import { findViaAwareSignalPocket } from "./find-signal-site-pocket"
+import { negotiateSignalSites } from "./negotiate-signal-sites"
+import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { generatedEscapeHolesConflict } from "./expanded-signal-sites"
 import type { FlexibleSignalState } from "./flexible-signal-state"
@@ -193,14 +196,22 @@ export function* negotiateSurfaceRoutes(
         { bounds: native.bounds, step: 0.1 },
       )
     : undefined
+  const historyLayerNames = [
+    ...new Set(
+      targets.flatMap((connection) => [
+        connection.pointsToConnect[0].layer,
+        ...effectiveCarrierLayers(native, connection),
+      ]),
+    ),
+  ]
   const history = historyProjector
     ? {
         bounds: native.bounds,
         step: 0.1,
-        values: [
-          new Float32Array(historyProjector.cellCount),
-          new Float32Array(historyProjector.cellCount),
-        ],
+        layerNames: historyLayerNames,
+        values: historyLayerNames.map(
+          () => new Float32Array(historyProjector.cellCount),
+        ),
       }
     : undefined
   let historyEpoch = 0
@@ -354,6 +365,7 @@ export function* negotiateSurfaceRoutes(
   let best = current.slice(),
     bestCount = edges(current).length,
     lastImprovement = 0
+  let triedViaPocket = false
   const lastAttempt = new Int32Array(targets.length),
     lastFailure = new Int32Array(targets.length)
   lastAttempt.fill(-100)
@@ -362,6 +374,36 @@ export function* negotiateSurfaceRoutes(
     const active = edges(current),
       counts = new Uint16Array(targets.length)
     if (!active.length) return compose(current as Candidate[])
+    if (
+      !triedViaPocket &&
+      new Set(active.flat()).size <= (options.maxClosureSize ?? 3)
+    ) {
+      triedViaPocket = true
+      const state = compose(current as Candidate[])
+      const names = new Set(
+        active.flatMap(([first, second]) => [
+          targets[first].name,
+          targets[second].name,
+        ]),
+      )
+      const pocket = yield* findViaAwareSignalPocket(state, names)
+      if (pocket.size) {
+        const revised = yield* negotiateSignalSites(
+          state,
+          pocket,
+          false,
+          true,
+          {
+            checkEscapeCompatibility: true,
+            allowExpandedSites: true,
+            expandEmptyDomainsOnly: false,
+            retainExistingRoutes: true,
+          },
+        )
+        if (revised) return revised
+      }
+    }
+
     if (active.length < bestCount) {
       best = current.slice()
       bestCount = active.length
@@ -376,12 +418,8 @@ export function* negotiateSurfaceRoutes(
           clearance - 1e-8,
         )
         if (hit) {
-          const plane =
-            hit[0].layer === targets[0].pointsToConnect[0].layer ? 0 : 1
-          if (
-            hit[0].layer === targets[0].pointsToConnect[0].layer ||
-            native.allowedLayers!.includes(hit[0].layer)
-          )
+          const plane = history.layerNames.indexOf(hit[0].layer)
+          if (plane >= 0)
             historyProjector.penalizeIntersection(
               history.values[plane],
               hit[0].a,

@@ -1,3 +1,4 @@
+import { surfaceBridgeEligible } from "./route-surface-bridge"
 import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import {
   getLengthOnlyPairsOfMatchedBuses,
@@ -121,29 +122,14 @@ export interface BusLanesPipelineOptions extends SolverOptions {
   reserveEscapeSites?: boolean
 }
 
-function canRouteOnPadLayers(input: SimpleRouteJson) {
-  const physical = getCopperLayerNames(input.layerCount)
-  const singleInner =
-    input.allowedLayers?.length === 1 &&
-    /^inner\d+$/.test(input.allowedLayers[0]) &&
-    physical.includes(input.allowedLayers[0])
+function canRouteOnPadLayers(input: SimpleRouteJson): boolean {
   return (
-    (singleInner ||
-      (input.allowedLayers?.length === 2 &&
-        input.allowedLayers.includes("top") &&
-        input.allowedLayers.includes("bottom"))) &&
     input.connections.length > 0 &&
     input.connections.every(
       (connection) =>
-        connection.pointsToConnect.length === 2 &&
-        connection.pointsToConnect[0].layer ===
-          connection.pointsToConnect[1].layer &&
-        connection.pointsToConnect.every(
-          (point) =>
-            (singleInner
-              ? [physical[0], physical.at(-1)!].includes(point.layer)
-              : input.allowedLayers!.includes(point.layer)) &&
-            isUnroutedComponentPad(input, connection, point),
+        surfaceBridgeEligible(input, connection) &&
+        connection.pointsToConnect.every((point) =>
+          isUnroutedComponentPad(input, connection, point),
         ),
     )
   )
