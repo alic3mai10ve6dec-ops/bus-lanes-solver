@@ -51,6 +51,30 @@ export function* routeFreshSurfaceBuses(
   terminalLayers: ReadonlyMap<string, string[]>,
   options: SolverOptions,
 ): Generator<void, RepairedBusDogbones | null> {
+  const needsCoupledRouting = native.differentialPairs?.some(
+    (pair) =>
+      pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
+  )
+  const needsBusMatching = native.buses?.some(
+    (bus) => bus.connectionNames.length > 1 && bus.maxLengthSkew !== undefined,
+  )
+  if (!needsCoupledRouting && !needsBusMatching) {
+    const joint = yield* negotiateSurfaceRoutes(native, {
+      native,
+      pending: native,
+      retained: [],
+      traces: [],
+      escapes: [],
+    })
+    if (!joint) return null
+    const finished = yield* finishSurfaceTiming(joint, options)
+    if (!finished) return null
+    return {
+      input: finished.pending,
+      traces: [...finished.retained, ...finished.traces],
+      escapes: finished.escapes,
+    }
+  }
   const seeds = routeFreshSurfaceSeeds(
     native,
     allocation,
