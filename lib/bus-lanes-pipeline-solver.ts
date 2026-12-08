@@ -121,8 +121,12 @@ export interface BusLanesPipelineOptions extends SolverOptions {
   singleCarrier?: NativeSingleCarrierOptions
   /** Keep a via site free for each package pad that a later request still
    * connects, before any strategy is chosen (see
-   * `getEscapeSiteReservations`). Child requests never reserve again. */
-  reserveEscapeSites?: boolean
+   * `getEscapeSiteReservations`). Auto reserves only a fresh joint bus request;
+   * staged requests need an explicit decision. Child requests never reserve again. */
+  reserveEscapeSites?: boolean | "auto"
+  /** A later stage routes more buses. Automatic reservations require all bus
+   * terminals together, before any bus copper has been committed. */
+  hasLaterBusRequest?: boolean
 }
 
 function canRouteOnPadLayers(input: SimpleRouteJson): boolean {
@@ -594,7 +598,12 @@ export class BusLanesPipelineSolver extends BaseSolver {
         ? Infinity
         : performance.now() + options.maxRoutingTimeMs
     let requestInput = input
-    if (options.reserveEscapeSites)
+    const reserveEscapeSites =
+      options.reserveEscapeSites === true ||
+      (options.reserveEscapeSites === "auto" &&
+        !input.traces?.length &&
+        !options.hasLaterBusRequest)
+    if (reserveEscapeSites)
       requestInput = {
         ...input,
         obstacles: [...input.obstacles, ...getEscapeSiteReservations(input)],

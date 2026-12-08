@@ -16,9 +16,6 @@ const DEFAULT_VIA_TO_PAD_CLEARANCE_MM = 0.1
  * risk of being enclosed by its lanes. Board-world millimetres. */
 const RESERVATION_MARGIN_MM = 1.2
 
-/** Pad centres closer than this, in mm, sit on the same pad grid position. */
-const PAD_GRID_TOLERANCE_MM = 1e-4
-
 /** Decimal places of a pad coordinate, in mm, when finding the pad grid. */
 const PAD_GRID_COORDINATE_DECIMALS = 6
 
@@ -232,63 +229,6 @@ function getViaSiteReservation(
   }
 }
 
-/** Smallest spacing between distinct pad coordinates along one axis, in mm. */
-function getGridPitch(coordinates: number[]): number {
-  const sorted = [
-    ...new Set(
-      coordinates.map((coordinate) =>
-        Number(coordinate.toFixed(PAD_GRID_COORDINATE_DECIMALS)),
-      ),
-    ),
-  ].sort((a, b) => a - b)
-  return Math.min(
-    ...sorted.slice(1).map((coordinate, index) => coordinate - sorted[index]!),
-  )
-}
-
-/** True when a pad of the same layer sits at the given grid offset. */
-function hasGridNeighbour({
-  pad,
-  pads,
-  dx,
-  dy,
-}: {
-  pad: Obstacle
-  pads: Obstacle[]
-  dx: number
-  dy: number
-}): boolean {
-  return pads.some(
-    (other) =>
-      other.layers[0] === pad.layers[0] &&
-      Math.abs(other.center.x - (pad.center.x + dx)) < PAD_GRID_TOLERANCE_MM &&
-      Math.abs(other.center.y - (pad.center.y + dy)) < PAD_GRID_TOLERANCE_MM,
-  )
-}
-
-/**
- * A pad on the edge of its pad field can leave sideways on its own layer.
- * Only a pad with a neighbour on every side depends on a via.
- */
-function isPadEnclosedByPads({
-  pad,
-  pads,
-  pitchX,
-  pitchY,
-}: {
-  pad: Obstacle
-  pads: Obstacle[]
-  pitchX: number
-  pitchY: number
-}): boolean {
-  return (
-    hasGridNeighbour({ pad, pads, dx: pitchX, dy: 0 }) &&
-    hasGridNeighbour({ pad, pads, dx: -pitchX, dy: 0 }) &&
-    hasGridNeighbour({ pad, pads, dx: 0, dy: pitchY }) &&
-    hasGridNeighbour({ pad, pads, dx: 0, dy: -pitchY })
-  )
-}
-
 /** Packages touched by this request, with their still-unrouted connected pads. */
 function getPackageEscapeDemands(
   escapeReservationContext: EscapeReservationContext,
@@ -328,13 +268,10 @@ function getPackageEscapeDemands(
     const maxY =
       Math.max(...terminalPads.map((pad) => pad.center.y)) +
       RESERVATION_MARGIN_MM
-    const pitchX = getGridPitch(pads.map((pad) => pad.center.x))
-    const pitchY = getGridPitch(pads.map((pad) => pad.center.y))
+    // Later bus copper can enclose edge pads as well as interior pads.
     const pendingPads = pads.filter(
       (pad) =>
         !terminalPads.includes(pad) &&
-        (simpleRouteJson.allowViaInPad === true ||
-          isPadEnclosedByPads({ pad, pads, pitchX, pitchY })) &&
         isConnectedPad(pad, escapeReservationContext) &&
         pad.center.x >= minX &&
         pad.center.x <= maxX &&

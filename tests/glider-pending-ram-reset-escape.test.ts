@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { getEscapeSiteReservations } from "../lib/escape-site-reservations"
 import type { SimpleRouteJson } from "../lib/types"
 
-test("Glider's pending RAM reset pad has no reserved escape", async () => {
+test("Glider's pending RAM reset pad keeps a nearby escape", async () => {
   const input: SimpleRouteJson = await Bun.file(
     new URL("./fixtures/glider-native-ddr.srj.json", import.meta.url),
   ).json()
@@ -21,5 +21,5 @@ test("Glider's pending RAM reset pad has no reserved escape", async () => {
           reservation.center.y - resetPad.center.y,
         ) < 0.8,
     ),
-  ).toBe(false)
+  ).toBe(true)
 })
