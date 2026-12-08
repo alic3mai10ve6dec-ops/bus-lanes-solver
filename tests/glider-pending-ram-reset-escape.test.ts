@@ -7,7 +7,7 @@ test("Glider's pending RAM reset pad has no reserved escape", async () => {
     new URL("./fixtures/glider-native-ddr.srj.json", import.meta.url),
   ).json()
   const resetPad = input.obstacles.find(
-    (pad) => pad.circuitJsonMetadata?.pcb_port_id === "pcb_port_91",
+    (pad) => pad.connectedTo[0] === "pcb_smtpad_91",
   )!
   const reservations = getEscapeSiteReservations(input)
 
