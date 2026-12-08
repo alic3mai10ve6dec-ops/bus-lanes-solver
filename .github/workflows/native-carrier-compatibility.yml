@@ -1,0 +1,41 @@
+name: Verify native carrier compatibility
+on:
+  push:
+    branches: [analysis/native-carrier-compatibility]
+    paths: [.github/workflows/native-carrier-compatibility.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d3ecdeb621e8a012ca23dd33cd13c3bbb990e6f4
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --backend copyfile
+      - run: bun run typecheck
+      - run: bun run format:check
+      - run: bun test tests/route-surface-bridge.test.ts tests/negotiate-surface-routes.test.ts tests/effective-carrier-layers.test.ts tests/insert-surface-signal.test.ts tests/am3352-collective-escape-pruning.test.ts tests/am3352-collective-repair-feedback.test.ts tests/repros/icepi-native-carriers.test.ts tests/repros/h616-user-buses.test.ts -u --timeout 120000
+      - run: bun run build
+      - name: Store accepted real-board snapshots
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('node:fs')
+            for(const path of ['tests/repros/__snapshots__/icepi-native-carriers.snap.svg','tests/repros/__snapshots__/h616-user-buses.snap.svg']){
+              const content=fs.readFileSync(path,'utf8')
+              const {data}=await github.rest.git.createBlob({...context.repo,content,encoding:'utf-8'})
+              console.log('COMPAT_SNAPSHOT:'+JSON.stringify({path,sha:data.sha,bytes:Buffer.byteLength(content)}))
+            }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-carrier-compatibility-snapshots
+          path: |
+            tests/repros/__snapshots__/icepi-native-carriers.snap.svg
+            tests/repros/__snapshots__/h616-user-buses.snap.svg
