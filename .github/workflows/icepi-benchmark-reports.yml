@@ -1,0 +1,23 @@
+name: Read native carrier benchmark reports
+on:
+  push:
+    branches: [analysis/icepi-accepted-snapshot]
+    paths: [.github/workflows/icepi-benchmark-reports.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47943899859
+          name: am3352-comparison
+          path: repro
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('node:fs')
+            console.log(fs.readFileSync('repro/comparison.md','utf8'))
