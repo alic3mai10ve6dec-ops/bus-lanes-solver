@@ -1,0 +1,32 @@
+name: Store accepted native iCEPi snapshot
+on:
+  push:
+    branches: [analysis/icepi-accepted-snapshot]
+    paths: [.github/workflows/icepi-accepted-snapshot.yml]
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 549d42f88a4dca42e0f634a04a73b9f4c357fae1
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --backend copyfile
+      - run: bun test tests/repros/icepi-native-carriers.test.ts -u --timeout 120000
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs')
+            const content = fs.readFileSync('tests/repros/__snapshots__/icepi-native-carriers.snap.svg', 'utf8')
+            const {data} = await github.rest.git.createBlob({...context.repo, content, encoding:'utf-8'})
+            console.log(JSON.stringify({snapshotBlob:data.sha, bytes:Buffer.byteLength(content), solverHead:'549d42f88a4dca42e0f634a04a73b9f4c357fae1'}))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accepted-icepi-native-routing
+          path: tests/repros/__snapshots__/icepi-native-carriers.snap.svg
