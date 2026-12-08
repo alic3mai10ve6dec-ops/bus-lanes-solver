@@ -1,4 +1,7 @@
-import { surfaceBridgeEligible } from "./route-surface-bridge"
+import {
+  surfaceBridgeEligible,
+  surfaceCarrierLayers,
+} from "./route-surface-bridge"
 import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import {
   getLengthOnlyPairsOfMatchedBuses,
@@ -123,11 +126,22 @@ export interface BusLanesPipelineOptions extends SolverOptions {
 }
 
 function canRouteOnPadLayers(input: SimpleRouteJson): boolean {
+  const needsGroupedRouting =
+    input.buses?.some(
+      (bus) =>
+        bus.connectionNames.length > 1 && bus.maxLengthSkew !== undefined,
+    ) ||
+    input.differentialPairs?.some(
+      (pair) =>
+        pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
+    )
   return (
     input.connections.length > 0 &&
     input.connections.every(
       (connection) =>
-        surfaceBridgeEligible(input, connection) &&
+        (surfaceBridgeEligible(input, connection) ||
+          (!needsGroupedRouting &&
+            surfaceCarrierLayers({ input, connection }).length > 0)) &&
         connection.pointsToConnect.every((point) =>
           isUnroutedComponentPad(input, connection, point),
         ),
