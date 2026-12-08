@@ -119,7 +119,7 @@ export interface BusLanesPipelineOptions extends SolverOptions {
   /** Native paired backbones, whole-copper matching and movable controllers
    * on a single inner carrier. All numerical settings are board-space mm. */
   singleCarrier?: NativeSingleCarrierOptions
-  /** Enabled by default. Keep a via site free for each package pad that a later request still
+  /** Keep a via site free for each package pad that a later request still
    * connects, before any strategy is chosen (see
    * `getEscapeSiteReservations`). Child requests never reserve again. */
   reserveEscapeSites?: boolean
@@ -594,7 +594,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
         ? Infinity
         : performance.now() + options.maxRoutingTimeMs
     let requestInput = input
-    if (options.reserveEscapeSites !== false)
+    if (options.reserveEscapeSites)
       requestInput = {
         ...input,
         obstacles: [...input.obstacles, ...getEscapeSiteReservations(input)],
