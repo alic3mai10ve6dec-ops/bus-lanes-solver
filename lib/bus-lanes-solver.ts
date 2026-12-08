@@ -20,7 +20,7 @@ import { tuneCoupledLengths } from "./tune-coupled-lengths"
 import { negotiateLanes } from "./negotiate-lanes"
 import { pendingPackageExits } from "./pending-lane-certificates"
 import { pairCouplingReports } from "./pair-coupling"
-import { tuningPathIsSelfClear } from "./length-tuning"
+import { routedPathIsSelfClear } from "./length-tuning"
 import {
   pairHasUnroutedNativePads,
   routeCoupledPairTopology,
@@ -966,7 +966,7 @@ export class BusLanesSolver extends BaseSolver {
         throw Error("Carrier layer does not match its terminals")
       const scene = this.scene(c)
       if (
-        !tuningPathIsSelfClear(
+        !routedPathIsSelfClear(
           t.route,
           this.widths.get(c.name)! / 2 + scene.margin,
         )

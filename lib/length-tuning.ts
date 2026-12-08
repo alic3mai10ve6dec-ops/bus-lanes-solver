@@ -1,3 +1,4 @@
+import { applyToPoints, rotateDEG } from "transformation-matrix"
 import { CopperIndex } from "./copper-index"
 import { createTerminalViaClearanceChecker } from "./terminal-via-clearance"
 import { fixedRouteLength } from "./route-lengths"
@@ -266,4 +267,21 @@ export function tuningPathIsSelfClear(path: Point[], required: number) {
         if (!pairIsClear(i, j)) return false
   }
   return true
+}
+
+/** Completed octilinear copper may advance through either routing frame.
+ * Candidate meander searches retain the original clearance predicate. */
+export function routedPathIsSelfClear(
+  path: Point[],
+  required: number,
+): boolean {
+  if (tuningPathIsSelfClear(path, required)) return true
+  const octilinear = path.slice(1).every((point, index) => {
+    const dx = Math.abs(point.x - path[index].x)
+    const dy = Math.abs(point.y - path[index].y)
+    return Math.min(dx, dy) < 1e-8 || Math.abs(dx - dy) < 1e-8
+  })
+  if (!octilinear) return false
+  const rotated = applyToPoints(rotateDEG(-45), path)
+  return tuningPathIsSelfClear(rotated, required)
 }
