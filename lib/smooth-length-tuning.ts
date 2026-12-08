@@ -91,7 +91,6 @@ export function tuneSmoothLengths(
     pairsAllowUncoupledLength?: boolean
   } = {},
 ) {
-  let attempted = 0
   let allowFolded = false
   let allowClearanceBends = false
   const hasCoupledPairs = input.differentialPairs?.some(
@@ -108,6 +107,7 @@ export function tuneSmoothLengths(
     keepsPendingViaSites: ReturnType<typeof createPendingViaSiteGuard>,
     fractionOfDeficit = 1,
   ): Generator<Trace> {
+    let attempted = 0
     const connection = input.connections.find(
       (c) => c.name === t.connection_name,
     )!
@@ -462,7 +462,6 @@ export function tuneSmoothLengths(
       // carriers, retaining the successful first-pass behavior above.
       allowClearanceBends = true
       allowFolded = allowPartial = false
-      attempted = 0
       partialBanks.clear()
       pending.clear()
       for (const index of tuningOrder) {
