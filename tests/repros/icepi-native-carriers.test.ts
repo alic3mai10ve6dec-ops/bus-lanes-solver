@@ -26,8 +26,7 @@ test("iCEPi routes its native bus on the permitted carriers", async (): Promise<
   expectCompletedRouting(solver, input)
   expect(input.connections).toHaveLength(50)
   const graphics = new BusLanesSolver(solver.getOutput()).visualize()
-  graphics.title =
-    "iCEPi: 50 native bus paths, connectivity and physical checks passed"
+  graphics.title = "iCEPi: 50 native bus paths, connectivity and physical checks passed"
   await expect(
     getSvgFromGraphicsObject(graphics, { backgroundColor: "white" }),
   ).toMatchSvgSnapshot(import.meta.path)
