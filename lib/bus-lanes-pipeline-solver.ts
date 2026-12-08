@@ -925,6 +925,28 @@ export class BusLanesPipelineSolver extends BaseSolver {
       }
       if (!matcher.solved)
         throw Error(matcher.error ?? "Package approach length matching failed")
+      const ceilings = new Map(
+        busLengthReports(input, refined).map((b) => [
+          b.busId,
+          Math.max(
+            ...b.lengths.map(
+              (l) => l.totalLengthMm ?? Number.POSITIVE_INFINITY,
+            ),
+          ),
+        ]),
+      )
+      if (
+        busLengthReports(input, matcher.traces).some(
+          (b) =>
+            Math.max(
+              ...b.lengths.map(
+                (l) => l.totalLengthMm ?? Number.POSITIVE_INFINITY,
+              ),
+            ) >
+            ceilings.get(b.busId)! + 1e-6,
+        )
+      )
+        throw Error("Package refinement increased the bus length target")
       if (
         exteriorPairSpacingReports(input, matcher.traces).some(
           (r) => !r.matched,
