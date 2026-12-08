@@ -20,7 +20,7 @@ jobs:
       - run: bun install --backend copyfile
       - run: bun run typecheck
       - run: bun run format:check
-      - run: bun test tests/route-surface-bridge.test.ts tests/negotiate-surface-routes.test.ts tests/effective-carrier-layers.test.ts tests/insert-surface-signal.test.ts tests/am3352-collective-escape-pruning.test.ts tests/am3352-collective-repair-feedback.test.ts tests/repros/icepi-native-carriers.test.ts tests/repros/h616-user-buses.test.ts -u --timeout 120000
+      - run: BUN_UPDATE_SNAPSHOTS=1 bun test tests/route-surface-bridge.test.ts tests/negotiate-surface-routes.test.ts tests/effective-carrier-layers.test.ts tests/insert-surface-signal.test.ts tests/am3352-collective-escape-pruning.test.ts tests/am3352-collective-repair-feedback.test.ts tests/repros/icepi-native-carriers.test.ts tests/repros/h616-user-buses.test.ts -u --timeout 120000
       - run: bun run build
       - name: Store accepted real-board snapshots
         uses: actions/github-script@v7
