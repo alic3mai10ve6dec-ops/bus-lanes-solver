@@ -1,3 +1,4 @@
+import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import { CopperIndex } from "./copper-index"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { getCopperLayerNames } from "@tscircuit/fanout-solver"
@@ -27,6 +28,7 @@ import { connectors } from "./vector-visibility"
 export interface SurfaceBridgeOptions {
   /** Accumulated congestion cost on the native pad and carrier planes. */
   history?: {
+    layerNames?: string[]
     bounds: SimpleRouteJson["bounds"]
     step: number
     values: readonly Float32Array[]
@@ -69,6 +71,30 @@ function innerCarrier(input: SimpleRouteJson) {
     getCopperLayerNames(input.layerCount).includes(input.allowedLayers[0])
     ? input.allowedLayers[0]
     : undefined
+}
+
+export function surfaceCarrierLayers({
+  input,
+  connection,
+}: {
+  input: SimpleRouteJson
+  connection: Connection
+}): string[] {
+  const pads = connection.pointsToConnect
+  const physical = getCopperLayerNames(input.layerCount)
+  if (
+    pads.length !== 2 ||
+    pads[0].layer !== pads[1].layer ||
+    ![physical[0], physical.at(-1)!].includes(pads[0].layer)
+  )
+    return []
+  const native = pads[0].layer
+  const permitted = effectiveCarrierLayers(input, connection)
+  return permitted.filter(
+    (layer) =>
+      layer !== native &&
+      (/^inner\d+$/.test(layer) || permitted.includes(native)),
+  )
 }
 
 export function surfaceBridgeEligible(

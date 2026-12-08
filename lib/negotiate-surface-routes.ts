@@ -1,13 +1,17 @@
+import { findViaAwareSignalPocket } from "./find-signal-site-pocket"
+import { negotiateSignalSites } from "./negotiate-signal-sites"
+import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { generatedEscapeHolesConflict } from "./expanded-signal-sites"
 import type { FlexibleSignalState } from "./flexible-signal-state"
 import { GridHistoryProjector } from "./grid-visibility"
 import { VectorScene } from "./vector-scene"
-import { distance, segmentDistance } from "./geometry"
+import { distance, length, segmentDistance } from "./geometry"
 import { joinSignalEscapes } from "./join-signal-escapes"
 import {
   routeSurfaceBridge,
   surfaceBridgeEligible,
+  surfaceCarrierLayers,
   type SurfaceBridgeOptions,
   type SurfaceBridgeRoute,
 } from "./route-surface-bridge"
@@ -28,6 +32,75 @@ export interface SurfaceNegotiationOptions {
   maxClosureFragments?: number
   maxUntimedVias?: number
   frozenConnectionNames?: ReadonlySet<string>
+}
+
+function* routeSurfaceBridgeOnCarriers({
+  input,
+  connection,
+  options,
+}: {
+  input: SimpleRouteJson
+  connection: Connection
+  options: SurfaceBridgeOptions
+}): Generator<void, SurfaceBridgeRoute | null> {
+  const native = connection.pointsToConnect[0].layer
+  let carriers = surfaceCarrierLayers({ input, connection })
+  // Preserve the existing configured search, including native-only bus paths.
+  if (surfaceBridgeEligible(input, connection))
+    carriers = input.allowedLayers!.filter((layer) => layer !== native)
+  const conflicts = new CopperConflictIndex()
+  const soft = options.softTraces ?? []
+  const softCopper = soft.map((trace) =>
+    fixedCopper({ ...input, obstacles: [], traces: [trace] }),
+  )
+  const clearance =
+    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
+  let best: SurfaceBridgeRoute | null = null
+  let bestConflicts = Infinity
+  let bestLength = Infinity
+  for (const carrier of carriers) {
+    let allowedLayers = [native, carrier]
+    if (/^inner\d+$/.test(carrier)) allowedLayers = [carrier]
+    let history = options.history
+    if (history?.layerNames) {
+      history = {
+        ...history,
+        layerNames: [native, carrier],
+        values: [
+          history.values[history.layerNames.indexOf(native)],
+          history.values[history.layerNames.indexOf(carrier)],
+        ],
+      }
+    }
+    const candidate = yield* routeSurfaceBridge(
+      { ...input, allowedLayers },
+      connection,
+      { ...options, history },
+    )
+    if (!candidate) continue
+    if (carriers.length === 1) return candidate
+    const joined = joinSignalEscapes(candidate.carrier, candidate.escapes)
+    const copper = fixedCopper({ ...input, obstacles: [], traces: [joined] })
+    let count = 0
+    for (let index = 0; index < soft.length; index++) {
+      if (
+        conflicts.firstConflict(copper, softCopper[index], clearance - 1e-8) ||
+        generatedEscapeHolesConflict(input, [joined], [soft[index]])
+      )
+        count++
+    }
+    const routeLength = length(joined.route)
+    if (
+      count < bestConflicts ||
+      (count === bestConflicts && routeLength < bestLength)
+    ) {
+      best = candidate
+      bestConflicts = count
+      bestLength = routeLength
+    }
+    if (!count) return candidate
+  }
+  return best
 }
 
 interface Candidate extends SurfaceBridgeRoute {
@@ -69,7 +142,11 @@ export function* negotiateSurfaceRoutes(
     )
   if (
     frozenTraces.length !== frozen.size ||
-    targets.some((connection) => !surfaceBridgeEligible(native, connection))
+    targets.some(
+      (connection) =>
+        !surfaceBridgeEligible(native, connection) &&
+        !surfaceCarrierLayers({ input: native, connection }).length,
+    )
   )
     return null
   const hard: SimpleRouteJson = {
@@ -193,14 +270,22 @@ export function* negotiateSurfaceRoutes(
         { bounds: native.bounds, step: 0.1 },
       )
     : undefined
+  const historyLayerNames = [
+    ...new Set(
+      targets.flatMap((connection) => [
+        connection.pointsToConnect[0].layer,
+        ...effectiveCarrierLayers(native, connection),
+      ]),
+    ),
+  ]
   const history = historyProjector
     ? {
         bounds: native.bounds,
         step: 0.1,
-        values: [
-          new Float32Array(historyProjector.cellCount),
-          new Float32Array(historyProjector.cellCount),
-        ],
+        layerNames: historyLayerNames,
+        values: historyLayerNames.map(
+          () => new Float32Array(historyProjector.cellCount),
+        ),
       }
     : undefined
   let historyEpoch = 0
@@ -266,11 +351,15 @@ export function* negotiateSurfaceRoutes(
             pointsToConnect: [...connection.pointsToConnect].reverse(),
           }
         : connection
-    const result = yield* routeSurfaceBridge(input, reversed, {
-      gridStep: useHistory ? 0.1 : undefined,
-      ...settings,
-      history,
-      softTraces: soft,
+    const result = yield* routeSurfaceBridgeOnCarriers({
+      input,
+      connection: reversed,
+      options: {
+        gridStep: useHistory ? 0.1 : undefined,
+        ...settings,
+        history,
+        softTraces: soft,
+      },
     })
     if (!result) {
       searches.set(key, null)
@@ -354,6 +443,7 @@ export function* negotiateSurfaceRoutes(
   let best = current.slice(),
     bestCount = edges(current).length,
     lastImprovement = 0
+  let triedViaPocket = false
   const lastAttempt = new Int32Array(targets.length),
     lastFailure = new Int32Array(targets.length)
   lastAttempt.fill(-100)
@@ -362,6 +452,36 @@ export function* negotiateSurfaceRoutes(
     const active = edges(current),
       counts = new Uint16Array(targets.length)
     if (!active.length) return compose(current as Candidate[])
+    if (
+      !triedViaPocket &&
+      new Set(active.flat()).size <= (options.maxClosureSize ?? 3)
+    ) {
+      triedViaPocket = true
+      const state = compose(current as Candidate[])
+      const names = new Set(
+        active.flatMap(([first, second]) => [
+          targets[first].name,
+          targets[second].name,
+        ]),
+      )
+      const pocket = yield* findViaAwareSignalPocket(state, names)
+      if (pocket.size) {
+        const revised = yield* negotiateSignalSites(
+          state,
+          pocket,
+          false,
+          true,
+          {
+            checkEscapeCompatibility: true,
+            allowExpandedSites: true,
+            expandEmptyDomainsOnly: false,
+            retainExistingRoutes: true,
+          },
+        )
+        if (revised) return revised
+      }
+    }
+
     if (active.length < bestCount) {
       best = current.slice()
       bestCount = active.length
@@ -376,12 +496,8 @@ export function* negotiateSurfaceRoutes(
           clearance - 1e-8,
         )
         if (hit) {
-          const plane =
-            hit[0].layer === targets[0].pointsToConnect[0].layer ? 0 : 1
-          if (
-            hit[0].layer === targets[0].pointsToConnect[0].layer ||
-            native.allowedLayers!.includes(hit[0].layer)
-          )
+          const plane = history.layerNames.indexOf(hit[0].layer)
+          if (plane >= 0)
             historyProjector.penalizeIntersection(
               history.values[plane],
               hit[0].a,
