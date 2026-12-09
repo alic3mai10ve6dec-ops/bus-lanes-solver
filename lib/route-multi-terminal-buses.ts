@@ -18,6 +18,7 @@ import { joinMultiTerminalEscapes } from "./join-multi-terminal-escapes"
 import { prepareMultiTerminalFanouts } from "./prepare-multi-terminal-fanouts"
 import type {
   Connection,
+  ConnectionName,
   Obstacle,
   SimpleRouteJson,
   Terminal,
@@ -136,7 +137,7 @@ export function* routeMultiTerminalBuses(
     connections,
   })
   connections = prepared.connections
-  const branchParents = new Map<Connection["name"], Connection["name"]>()
+  const branchParents = new Map<ConnectionName, ConnectionName>()
   let routingBuses = input.buses
   if (prepared.escapes.length) {
     const expanded: Connection[] = []
@@ -302,7 +303,7 @@ export function* routeMultiTerminalBuses(
     }
     groups = [...branches.values()]
   }
-  const namesByTraceId = new Map<Trace["pcb_trace_id"], Connection["name"]>(
+  const namesByTraceId = new Map<Trace["pcb_trace_id"], ConnectionName>(
     completed
       .filter((trace) => !prepared.escapes.includes(trace))
       .map((trace) => [trace.pcb_trace_id, trace.connection_name!]),

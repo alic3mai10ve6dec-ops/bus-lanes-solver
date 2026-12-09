@@ -9,6 +9,7 @@ import {
 import { isUnroutedComponentPad } from "./is-unrouted-component-pad"
 import type {
   Connection,
+  ConnectionName,
   Obstacle,
   SimpleRouteJson,
   Terminal,
@@ -42,7 +43,7 @@ export function* prepareMultiTerminalFanouts({
     return { connections, traces: [], escapes: [] }
   const branchConnectionsByComponentId = new Map<
     NonNullable<Obstacle["componentId"]>,
-    Set<Connection["name"]>
+    Set<ConnectionName>
   >()
   for (const connection of branched) {
     for (const point of connection.pointsToConnect.slice(2)) {
@@ -56,7 +57,7 @@ export function* prepareMultiTerminalFanouts({
       if (!pad?.componentId) continue
       const owners =
         branchConnectionsByComponentId.get(pad.componentId) ??
-        new Set<Connection["name"]>()
+        new Set<ConnectionName>()
       owners.add(connection.name)
       branchConnectionsByComponentId.set(pad.componentId, owners)
     }
@@ -67,7 +68,7 @@ export function* prepareMultiTerminalFanouts({
     )
   )
     return { connections, traces: [], escapes: [] }
-  const targets = new Map<Connection["name"], Terminal["layer"]>(
+  const targets = new Map<ConnectionName, Terminal["layer"]>(
     connections.map((connection) => {
       const native = new Set(
         connection.pointsToConnect.map((point) => point.layer),
@@ -85,7 +86,7 @@ export function* prepareMultiTerminalFanouts({
     signalDogboneOptions(request, targets),
     0,
   )
-  const connectionsByName = new Map<Connection["name"], Connection>(
+  const connectionsByName = new Map<ConnectionName, Connection>(
     connections.map((connection) => [connection.name, connection]),
   )
   const traces = ownedSignalEscapes(request, result.traces).map((trace) => {
@@ -98,7 +99,7 @@ export function* prepareMultiTerminalFanouts({
       }),
     }
   })
-  const preparedByName = new Map<Connection["name"], Connection>()
+  const preparedByName = new Map<ConnectionName, Connection>()
   for (const connection of result.connections) {
     const original = connectionsByName.get(connection.name)!
     preparedByName.set(connection.name, {
