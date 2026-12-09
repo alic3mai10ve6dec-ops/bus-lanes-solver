@@ -19,13 +19,19 @@ test("branch copper can join its net while foreign and unnamed copper still coll
     pcb_trace_id: "branch",
     connection_name: "branch",
   }
-  const foreign = { ...branch, source_trace_id: "other" }
+  const foreign = {
+    ...branch,
+    source_trace_id: "other",
+  }
   const unnamed = {
     ...primary,
     connection_name: undefined,
     source_trace_id: undefined,
   }
   const index = new CopperConflictIndex()
+  expect(
+    index.firstConflict(routeCopper(primary), routeCopper(primary), 0.1),
+  ).toBeUndefined()
   expect(
     index.firstConflict(routeCopper(primary), routeCopper(branch), 0.1),
   ).toBeUndefined()

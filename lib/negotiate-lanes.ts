@@ -53,10 +53,9 @@ export function* negotiateLanes({
   checkReachability?: boolean
   analyticFallback?: boolean
 }): Generator<Trace[], Trace[] | null> {
-  const sourceNames = connections.map(
-    (connection) => connection.source_trace_id ?? connection.name,
+  const hasMultiTerminalBranches = connections.some(
+    (connection) => connection.parentConnectionName !== undefined,
   )
-  const hasSharedSourceRoutes = new Set(sourceNames).size < sourceNames.length
   const flexibleTerminals = connections.some(
     (connection) => (terminalLayers.get(connection.name)?.length ?? 1) > 1,
   )
@@ -365,7 +364,10 @@ export function* negotiateLanes({
             : new VectorScene(input, connection, width, sceneCopper)
         let candidateSearch: GridVisibilitySearch | undefined
         let clearCompletion = false
-        if (hasSharedSourceRoutes && routed.size === connections.length - 1) {
+        if (
+          hasMultiTerminalBranches &&
+          routed.size === connections.length - 1
+        ) {
           candidateSearch = new GridVisibilitySearch(
             new VectorScene(input, connection, width, [
               ...sceneCopper,
@@ -572,7 +574,7 @@ export function* negotiateLanes({
           }
           candidates.add(connection.name, [choice.trace])
           let unresolved = 0
-          if (hasSharedSourceRoutes) unresolved = hits
+          if (hasMultiTerminalBranches) unresolved = hits
           if (
             unresolved < fewestConflicts ||
             (unresolved === fewestConflicts &&
@@ -699,7 +701,7 @@ export function* negotiateLanes({
     if (
       missing > 0 &&
       missing <= 3 &&
-      (!flexibleTerminals || hasSharedSourceRoutes) &&
+      (!flexibleTerminals || hasMultiTerminalBranches) &&
       closureAttempts < 6 &&
       iteration >= units.length * 2 &&
       iteration - lastClosureRepair >= units.length * 4 &&

@@ -16,10 +16,12 @@ import { effectiveCarrierLayers } from "./effective-carrier-layers"
 import { selectBranchAttachment } from "./select-branch-attachment"
 import { joinMultiTerminalEscapes } from "./join-multi-terminal-escapes"
 import { prepareMultiTerminalFanouts } from "./prepare-multi-terminal-fanouts"
+import { prepareMultiTerminalFanoutsTogether } from "./prepare-multi-terminal-fanouts-together"
 import type {
   Connection,
   ConnectionName,
   Obstacle,
+  PcbTraceId,
   SimpleRouteJson,
   Terminal,
   Trace,
@@ -28,13 +30,37 @@ import type {
 type ComponentId = NonNullable<Obstacle["componentId"]>
 type CopperLayer = Terminal["layer"]
 
-/** Board-world points in mm, +X right and +Y up. Reserve fresh local
- * terminations before routing the primary package paths. Existing copper
- * keeps the original main-first branch attachment behavior. */
+/** Route native terminals in board-world mm, +X right and +Y up.
+ * Retain successful sequential routes; negotiate fresh branches together only
+ * after an explicit routing failure. Supplied copper stays immutable. */
 export function* routeMultiTerminalBuses(
   input: SimpleRouteJson,
   options: BusLanesPipelineOptions,
 ): Generator<void, Trace[] | null> {
+  const sequential = yield* routeMultiTerminalBusesAttempt({
+    input,
+    options,
+    prepareTogether: false,
+  })
+  if (sequential) return sequential
+  return yield* routeMultiTerminalBusesAttempt({
+    input,
+    options,
+    prepareTogether: true,
+  })
+}
+
+/** Preserve accepted main-first routes. Reallocate fresh native escapes only
+ * after an explicit routing failure, keeping supplied copper immutable. */
+function* routeMultiTerminalBusesAttempt({
+  input,
+  options,
+  prepareTogether,
+}: {
+  input: SimpleRouteJson
+  options: BusLanesPipelineOptions
+  prepareTogether: boolean
+}): Generator<void, Trace[] | null> {
   const branchedNames = new Set(
     input.connections
       .filter((connection) => connection.pointsToConnect.length > 2)
@@ -132,10 +158,21 @@ export function* routeMultiTerminalBuses(
       ),
     ]
   }
-  const prepared = yield* prepareMultiTerminalFanouts({
-    input,
-    connections,
-  })
+  let prepared
+  if (prepareTogether) {
+    prepared = yield* prepareMultiTerminalFanoutsTogether({
+      input,
+      connections,
+    })
+    if (!prepared.escapes.length) return null
+  } else {
+    prepared = yield* prepareMultiTerminalFanouts({
+      input,
+      connections,
+      options,
+    })
+  }
+  if (!prepared) return null
   connections = prepared.connections
   const branchParents = new Map<ConnectionName, ConnectionName>()
   let routingBuses = input.buses
@@ -162,6 +199,7 @@ export function* routeMultiTerminalBuses(
           ...connection,
           name,
           source_trace_id: connection.source_trace_id ?? connection.name,
+          parentConnectionName: connection.name,
           pointsToConnect: [attachment, terminal],
         })
       }
@@ -232,8 +270,7 @@ export function* routeMultiTerminalBuses(
         solver.step()
         yield
       }
-      if (!solver.solved)
-        throw Error(solver.error ?? "Multi-terminal routing failed")
+      if (!solver.solved) return null
       for (const trace of solver.traces) {
         completed.push({
           ...trace,
@@ -303,7 +340,7 @@ export function* routeMultiTerminalBuses(
     }
     groups = [...branches.values()]
   }
-  const namesByTraceId = new Map<Trace["pcb_trace_id"], ConnectionName>(
+  const namesByTraceId = new Map<PcbTraceId, ConnectionName>(
     completed
       .filter((trace) => !prepared.escapes.includes(trace))
       .map((trace) => [trace.pcb_trace_id, trace.connection_name!]),
@@ -317,6 +354,7 @@ export function* routeMultiTerminalBuses(
     escapes: prepared.escapes,
   })
   if (
+    prepareTogether &&
     traces.some(
       (trace) =>
         !joinedSignalGeometryIsValid({
