@@ -30,13 +30,37 @@ import type {
 type ComponentId = NonNullable<Obstacle["componentId"]>
 type CopperLayer = Terminal["layer"]
 
-/** Reserve native terminals together before negotiating their carriers.
- * Supplied copper stays immutable. Positions are board-world mm,
- * +X right and +Y up. */
+/** Route native terminals in board-world mm, +X right and +Y up.
+ * Retain successful sequential routes; negotiate fresh branches together only
+ * after an explicit routing failure. Supplied copper stays immutable. */
 export function* routeMultiTerminalBuses(
   input: SimpleRouteJson,
   options: BusLanesPipelineOptions,
 ): Generator<void, Trace[] | null> {
+  const sequential = yield* routeMultiTerminalBusesAttempt({
+    input,
+    options,
+    prepareTogether: false,
+  })
+  if (sequential) return sequential
+  return yield* routeMultiTerminalBusesAttempt({
+    input,
+    options,
+    prepareTogether: true,
+  })
+}
+
+/** Preserve accepted main-first routes. Reallocate fresh native escapes only
+ * after an explicit routing failure, keeping supplied copper immutable. */
+function* routeMultiTerminalBusesAttempt({
+  input,
+  options,
+  prepareTogether,
+}: {
+  input: SimpleRouteJson
+  options: BusLanesPipelineOptions
+  prepareTogether: boolean
+}): Generator<void, Trace[] | null> {
   const branchedNames = new Set(
     input.connections
       .filter((connection) => connection.pointsToConnect.length > 2)
@@ -134,20 +158,20 @@ export function* routeMultiTerminalBuses(
       ),
     ]
   }
-  let prepared: {
-    connections: Connection[]
-    traces: Trace[]
-    escapes: Trace[]
-  } | null = yield* prepareMultiTerminalFanoutsTogether({
-    input,
-    connections,
-  })
-  if (!prepared.escapes.length)
+  let prepared
+  if (prepareTogether) {
+    prepared = yield* prepareMultiTerminalFanoutsTogether({
+      input,
+      connections,
+    })
+    if (!prepared.escapes.length) return null
+  } else {
     prepared = yield* prepareMultiTerminalFanouts({
       input,
       connections,
       options,
     })
+  }
   if (!prepared) return null
   connections = prepared.connections
   const branchParents = new Map<ConnectionName, ConnectionName>()
@@ -330,7 +354,7 @@ export function* routeMultiTerminalBuses(
     escapes: prepared.escapes,
   })
   if (
-    prepared.escapes.length > 0 &&
+    prepareTogether &&
     traces.some(
       (trace) =>
         !joinedSignalGeometryIsValid({
@@ -372,7 +396,7 @@ export function* routeMultiTerminalBuses(
     )
     if (!finished)
       throw Error("Completed branch joins cannot satisfy geometry and matching")
-    const byName = new Map(
+    const byName = new Map<ConnectionName, Trace>(
       [...finished.retained, ...finished.traces].map((trace) => [
         trace.connection_name!,
         trace,
