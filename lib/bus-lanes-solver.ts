@@ -787,7 +787,12 @@ export class BusLanesSolver extends BaseSolver {
             candidate.map((t) => [t.route, t.coupledSection, t.curvedSegments]),
           )
           if (attemptedShapes.has(shapeKey)) continue
-          attemptedShapes.add(shapeKey)
+          // The default cheap probe must not suppress the full-budget fallback.
+          if (
+            !quickOriginal ||
+            this.options.originalCorridorTuningCandidates !== undefined
+          )
+            attemptedShapes.add(shapeKey)
           if (
             this.options.smoothTuning &&
             !routeAnglesAreConventional(candidate)
@@ -810,9 +815,10 @@ export class BusLanesSolver extends BaseSolver {
               // Narrow banks need more curve period/offset combinations.
               // Keep that extra bounded work local to packed candidates.
               let maxCandidates = 16384
+              if (quickOriginal) maxCandidates = 512
               if (corridor === original)
                 maxCandidates =
-                  this.options.originalCorridorTuningCandidates ?? 512
+                  this.options.originalCorridorTuningCandidates ?? maxCandidates
               else if (demandPackedCorridors.has(corridor))
                 maxCandidates = 65536
               const packMeanders =

@@ -926,7 +926,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
       if (!matcher.solved)
         throw Error(matcher.error ?? "Package approach length matching failed")
       const ceilings = new Map(
-        busLengthReports(input, lanes).map((b) => [
+        busLengthReports(input, refined).map((b) => [
           b.busId,
           Math.max(
             ...b.lengths.map(
