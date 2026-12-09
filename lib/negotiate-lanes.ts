@@ -53,6 +53,10 @@ export function* negotiateLanes({
   checkReachability?: boolean
   analyticFallback?: boolean
 }): Generator<Trace[], Trace[] | null> {
+  const sourceNames = connections.map(
+    (connection) => connection.source_trace_id ?? connection.name,
+  )
+  const hasSharedSourceRoutes = new Set(sourceNames).size < sourceNames.length
   const flexibleTerminals = connections.some(
     (connection) => (terminalLayers.get(connection.name)?.length ?? 1) > 1,
   )
@@ -227,6 +231,11 @@ export function* negotiateLanes({
       const layerCost = (layer: string) => {
         let cost = layer === connection.pointsToConnect[0].layer ? 0 : 0.25
         for (const other of routed.values()) {
+          if (
+            (connection.source_trace_id ?? connection.name) ===
+            other.source_trace_id
+          )
+            continue
           if ((other.route[0] as Wire).layer !== layer) continue
           const hit = projected.some((trace) =>
             conflicts.firstConflict(
@@ -346,6 +355,7 @@ export function* negotiateLanes({
       // Port of compact-bays/route-controls.ts: search every reachable signal
       // layer and compare actual routes, rather than projecting a guessed path.
       let bestChoice: { trace: Trace; score: number } | undefined
+      let fewestConflicts = Infinity
       for (const candidateLayer of available) {
         for (const point of connection.pointsToConnect)
           point.layer = candidateLayer
@@ -353,30 +363,24 @@ export function* negotiateLanes({
           candidateLayer === layer
             ? scene
             : new VectorScene(input, connection, width, sceneCopper)
-        let candidateSearch: GridVisibilitySearch
-        let paretoLength = false
-        // Most lanes need one cost per grid point. Retain cost/length
-        // alternatives only if that first bounded search cannot finish.
-        do {
+        let candidateSearch: GridVisibilitySearch | undefined
+        let clearCompletion = false
+        if (hasSharedSourceRoutes && routed.size === connections.length - 1) {
           candidateSearch = new GridVisibilitySearch(
-            candidateScene,
+            new VectorScene(input, connection, width, [
+              ...sceneCopper,
+              ...routedCopper,
+            ]),
             connection.pointsToConnect[0],
             connection.pointsToConnect[1],
-            [...routedCopper, ...pendingCopper],
-            congestionPenalty,
-            histories.get(candidateLayer),
+            [],
+            0,
+            undefined,
             {
-              maxLength: limits.get(connection.name),
-              paretoLength,
-              checkReachability,
+              maxLength: hardLengthLimitsMm.get(connection.name)!,
+              checkReachability: true,
             },
           )
-          if (!histories.has(candidateLayer))
-            histories.set(
-              candidateLayer,
-              new Float32Array(candidateSearch.cellCount),
-            )
-          searches.set(candidateLayer, candidateSearch)
           try {
             while (!candidateSearch.solved && !candidateSearch.failed) {
               candidateSearch.step()
@@ -386,15 +390,56 @@ export function* negotiateLanes({
             if (!candidateSearch.solved && !candidateSearch.failed)
               candidateSearch.cancel()
           }
-          if (
-            candidateSearch.solved ||
-            paretoLength ||
-            !Number.isFinite(hardLengthLimitsMm.get(connection.name)!)
-          )
-            break
-          paretoLength = true
-        } while (true)
-        if (!candidateSearch.solved && limits.has(connection.name)) {
+          if (!histories.has(candidateLayer))
+            histories.set(
+              candidateLayer,
+              new Float32Array(candidateSearch.cellCount),
+            )
+          searches.set(candidateLayer, candidateSearch)
+          clearCompletion = candidateSearch.solved
+        }
+        let paretoLength = false
+        // Most lanes need one cost per grid point. Retain cost/length
+        // alternatives only if that first bounded search cannot finish.
+        if (!clearCompletion)
+          do {
+            candidateSearch = new GridVisibilitySearch(
+              candidateScene,
+              connection.pointsToConnect[0],
+              connection.pointsToConnect[1],
+              [...routedCopper, ...pendingCopper],
+              congestionPenalty,
+              histories.get(candidateLayer),
+              {
+                maxLength: limits.get(connection.name),
+                paretoLength,
+                checkReachability,
+              },
+            )
+            if (!histories.has(candidateLayer))
+              histories.set(
+                candidateLayer,
+                new Float32Array(candidateSearch.cellCount),
+              )
+            searches.set(candidateLayer, candidateSearch)
+            try {
+              while (!candidateSearch.solved && !candidateSearch.failed) {
+                candidateSearch.step()
+                yield progressRoutes
+              }
+            } finally {
+              if (!candidateSearch.solved && !candidateSearch.failed)
+                candidateSearch.cancel()
+            }
+            if (
+              candidateSearch.solved ||
+              paretoLength ||
+              !Number.isFinite(hardLengthLimitsMm.get(connection.name)!)
+            )
+              break
+            paretoLength = true
+          } while (true)
+        if (!candidateSearch?.solved && limits.has(connection.name)) {
           // A soft-cost length-constrained search can exhaust its current
           // ordering even though a hard-clear path exists. Keep that shortest
           // hard-clear alternative and negotiate the displaced lanes again.
@@ -436,7 +481,7 @@ export function* negotiateLanes({
               )
           }
         }
-        if (!candidateSearch.solved) continue
+        if (!candidateSearch?.solved) continue
         const paths = [candidateSearch.result]
         if (visit > 1 && visit % 2 === 0 && limits.has(connection.name)) {
           const [a, b] = connection.pointsToConnect
@@ -496,6 +541,11 @@ export function* negotiateLanes({
             continue
           let hits = 0
           for (const other of routed.values()) {
+            if (
+              (connection.source_trace_id ?? connection.name) ===
+              other.source_trace_id
+            )
+              continue
             if ((other.route[0] as Wire).layer !== candidateLayer) continue
             const hit = conflicts.firstConflict(
               path,
@@ -521,8 +571,18 @@ export function* negotiateLanes({
             },
           }
           candidates.add(connection.name, [choice.trace])
-          if (!bestChoice || score < bestChoice.score) bestChoice = choice
+          let unresolved = 0
+          if (hasSharedSourceRoutes) unresolved = hits
+          if (
+            unresolved < fewestConflicts ||
+            (unresolved === fewestConflicts &&
+              (!bestChoice || score < bestChoice.score))
+          ) {
+            bestChoice = choice
+            fewestConflicts = unresolved
+          }
         }
+        if (clearCompletion) break
       }
       if (!bestChoice && analyticFallback) {
         const analytic = routeAnalyticLane({
@@ -582,6 +642,11 @@ export function* negotiateLanes({
       for (let b = 0; b < a; b++) {
         const first = lanes[a],
           second = lanes[b]
+        if (
+          first.source_trace_id &&
+          first.source_trace_id === second.source_trace_id
+        )
+          continue
         const layer = (first.route[0] as Wire).layer
         if (layer !== (second.route[0] as Wire).layer) continue
         const required =
@@ -634,7 +699,7 @@ export function* negotiateLanes({
     if (
       missing > 0 &&
       missing <= 3 &&
-      !flexibleTerminals &&
+      (!flexibleTerminals || hasSharedSourceRoutes) &&
       closureAttempts < 6 &&
       iteration >= units.length * 2 &&
       iteration - lastClosureRepair >= units.length * 4 &&
