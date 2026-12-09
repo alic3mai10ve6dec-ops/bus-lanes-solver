@@ -1226,7 +1226,10 @@ export class BusLanesPipelineSolver extends BaseSolver {
             point.layers!.includes(layer),
           ),
         )
-        if (reachable.length > 1) terminalLayers.set(connection.name, reachable)
+        if (lengthOnlyPartners.has(connection.name))
+          partnerLayers.set(connection.name, reachable)
+        else if (reachable.length > 1)
+          terminalLayers.set(connection.name, reachable)
         continue
       }
       const explicitPadLayer = connection.pointsToConnect.every((point) =>

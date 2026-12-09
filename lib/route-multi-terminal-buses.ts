@@ -30,37 +30,13 @@ import type {
 type ComponentId = NonNullable<Obstacle["componentId"]>
 type CopperLayer = Terminal["layer"]
 
-/** Route native terminals in board-world mm, +X right and +Y up.
- * Retain successful sequential routes; negotiate fresh branches together only
- * after an explicit routing failure. Supplied copper stays immutable. */
+/** Reserve native terminals together before negotiating their carriers.
+ * Supplied copper stays immutable. Positions are board-world mm,
+ * +X right and +Y up. */
 export function* routeMultiTerminalBuses(
   input: SimpleRouteJson,
   options: BusLanesPipelineOptions,
 ): Generator<void, Trace[] | null> {
-  const sequential = yield* routeMultiTerminalBusesAttempt({
-    input,
-    options,
-    prepareTogether: false,
-  })
-  if (sequential) return sequential
-  return yield* routeMultiTerminalBusesAttempt({
-    input,
-    options,
-    prepareTogether: true,
-  })
-}
-
-/** Preserve accepted main-first routes. Reallocate fresh native escapes only
- * after an explicit routing failure, keeping supplied copper immutable. */
-function* routeMultiTerminalBusesAttempt({
-  input,
-  options,
-  prepareTogether,
-}: {
-  input: SimpleRouteJson
-  options: BusLanesPipelineOptions
-  prepareTogether: boolean
-}): Generator<void, Trace[] | null> {
   const branchedNames = new Set(
     input.connections
       .filter((connection) => connection.pointsToConnect.length > 2)
@@ -158,20 +134,20 @@ function* routeMultiTerminalBusesAttempt({
       ),
     ]
   }
-  let prepared
-  if (prepareTogether) {
-    prepared = yield* prepareMultiTerminalFanoutsTogether({
-      input,
-      connections,
-    })
-    if (!prepared.escapes.length) return null
-  } else {
+  let prepared: {
+    connections: Connection[]
+    traces: Trace[]
+    escapes: Trace[]
+  } | null = yield* prepareMultiTerminalFanoutsTogether({
+    input,
+    connections,
+  })
+  if (!prepared.escapes.length)
     prepared = yield* prepareMultiTerminalFanouts({
       input,
       connections,
       options,
     })
-  }
   if (!prepared) return null
   connections = prepared.connections
   const branchParents = new Map<ConnectionName, ConnectionName>()
@@ -354,7 +330,7 @@ function* routeMultiTerminalBusesAttempt({
     escapes: prepared.escapes,
   })
   if (
-    prepareTogether &&
+    prepared.escapes.length > 0 &&
     traces.some(
       (trace) =>
         !joinedSignalGeometryIsValid({

@@ -88,6 +88,8 @@ export function* negotiateLanes({
       ]
     }),
   )
+  // Short taps must not claim the primary paths' corridors first. The queue
+  // still negotiates and moves every provisional route after this initial order.
   const units = [
     ...pairs.map((pair) => ({
       pair,
@@ -101,6 +103,8 @@ export function* negotiateLanes({
   ].sort(
     (a, b) =>
       Number(!a.pair) - Number(!b.pair) ||
+      Number(a.connections[0].parentConnectionName !== undefined) -
+        Number(b.connections[0].parentConnectionName !== undefined) ||
       length(a.connections[0].pointsToConnect) -
         length(b.connections[0].pointsToConnect),
   )
