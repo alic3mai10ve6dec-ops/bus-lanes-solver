@@ -1,3 +1,4 @@
+import { expect } from "bun:test"
 import { readFileSync } from "node:fs"
 import { gunzipSync } from "node:zlib"
 import { BusLanesPipelineSolver } from "../../lib"
@@ -8,13 +9,15 @@ const args: ConstructorParameters<typeof BusLanesPipelineSolver> = JSON.parse(
     readFileSync(new URL("./request.json.gz", import.meta.url)),
   ).toString(),
 )
-const original = structuredClone(args[0])
+const captured = structuredClone(args[0])
 const solver = new BusLanesPipelineSolver(...args)
+const prepared = structuredClone(solver.input)
 solver.solve()
-expectCompletedRouting(solver, original)
+expect(args[0]).toEqual(captured)
+expectCompletedRouting(solver, prepared)
 console.log({
   solved: solver.solved,
-  requested: original.connections.length,
+  requested: captured.connections.length,
   traces: solver.traces.length,
   iterations: solver.iterations,
 })

@@ -207,7 +207,7 @@ function* routeMultiTerminalBusesAttempt({
     const branchBuses = (input.buses ?? [])
       .map((bus) => ({
         busId: bus.busId + "__taps",
-        name: bus.name + " taps",
+        name: bus.name,
         connectionNames: [...branchParents]
           .filter(([, parent]) => bus.connectionNames.includes(parent))
           .map(([name]) => name),

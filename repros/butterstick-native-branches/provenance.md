@@ -5,3 +5,5 @@ The exact Bus constructor arguments captured from the ordinary ButterStick TSX i
 Request SHA-256: `514686742808b5f00b4caa80f9d30f4eb22e0e719f1a6074747b40b0203daf91`.
 
 Run `timeout 120s bun repros/butterstick-native-branches/reproduce.ts`. Baseline fails while allocating/routing the branches. The fix coordinates native escapes and negotiates primary and tap carriers together in the existing solver. This local request has 54 connections; it is not the whole Core board, which requests 55 signals and delegates additional terminals to the autorouter.
+
+The capture enables the existing automatic escape-site reservations. The constructor adds seven derived reservations to its cloned input. The repro checks caller-input immutability separately and validates accepted copper against that prepared input, including all reservations.
