@@ -50,7 +50,7 @@ test("H3 congestion uses the same cells with equivalent projected grid bounds", 
   }).toMatchInlineSnapshot(`
     {
       "congestionCells": 110415,
-      "sameRoute": false,
+      "sameRoute": true,
     }
   `)
 }, 20000)
