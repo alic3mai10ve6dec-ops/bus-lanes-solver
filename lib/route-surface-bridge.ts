@@ -445,11 +445,11 @@ export function* routeSurfaceBridge(
       ? Math.round((at.y - history.bounds.minY) / history.step)
       : -1
     const historyColumns = history
-      ? Math.floor((history.bounds.maxX - history.bounds.minX) / history.step) +
+      ? Math.ceil((history.bounds.maxX - history.bounds.minX) / history.step) +
         1
       : 0
     const historyRows = history
-      ? Math.floor((history.bounds.maxY - history.bounds.minY) / history.step) +
+      ? Math.ceil((history.bounds.maxY - history.bounds.minY) / history.step) +
         1
       : 0
     const historic =
