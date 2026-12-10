@@ -71,7 +71,18 @@ export function routeAlternateSignalDogbones(
   }
   const result = routeLocalSignalDogbones(
     rotated as Parameters<typeof routeLocalSignalDogbones>[0],
-    options,
+    {
+      ...options,
+      // A coupled corridor can need farther native sites than an ordinary lane.
+      allowNonAdjacentBoundarySites:
+        options.allowNonAdjacentBoundarySites ??
+        (input.differentialPairs?.some(
+          (pair) =>
+            pair.traceGap !== undefined ||
+            pair.maxUncoupledLength !== undefined,
+        ) ||
+          undefined),
+    },
   )
   return {
     connections: result.connections.map((c) => ({
