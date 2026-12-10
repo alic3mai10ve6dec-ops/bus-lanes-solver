@@ -5,12 +5,16 @@ import { routeAnglesAreConventional } from "./route-angle-validation"
 import { sharedPairSpacingReports } from "./shared-pair-spacing"
 import { pairCouplingReports } from "./pair-coupling"
 import { tuneSmoothLengths } from "./smooth-length-tuning"
-import { minimumLengthTargets } from "./route-lengths"
 import { backwardFacingPackageTerminals } from "./backward-facing-package-terminals"
 import { extendCoupledSectionEnds } from "./extend-coupled-section"
 import { extendPackageCoupling } from "./extend-package-coupling"
 import { exteriorPairSpacingReports } from "./exterior-pair-spacing"
-import { fixedRouteLength, maximumCarrierLength } from "./route-lengths"
+import {
+  fixedRouteLength,
+  maximumCarrierLength,
+  minimumLengthTargets,
+  hasBusLengthConstraints,
+} from "./route-lengths"
 import { coupledPairCache } from "./coupled-pair-cache"
 import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
 import { tuningPathIsSelfClear } from "./length-tuning"
@@ -146,14 +150,26 @@ export function* routeCoupledPairTopology({
   if (members.some((c) => !c || c.pointsToConnect.length !== 2))
     throw Error("Pair requires two two-terminal connections")
   const nativePairPads = pairHasUnroutedNativePads(input, pair)
+  const pairedNames = new Set(
+    input.differentialPairs?.flatMap((pair) => pair.connectionNames),
+  )
+  const hasMatchedOrdinaryMembers = input.buses?.some(
+    (bus) =>
+      hasBusLengthConstraints(bus) &&
+      bus.connectionNames.some((name) => pair.connectionNames.includes(name)) &&
+      bus.connectionNames.some((name) => !pairedNames.has(name)),
+  )
+  // A matched data group owns its paired tuning. Standalone paired handoffs
+  // must instead finish their package coupling before ordinary lanes are added.
+  const hasEndpointPads = members.every((connection) =>
+    connection.pointsToConnect.every(
+      (terminal) =>
+        getCoupledEndpointPads({ input, connection, terminal }).length > 0,
+    ),
+  )
   const requirePackageCoupling =
     !negotiation?.allowProvisionalPairTuning &&
-    members.every((connection) =>
-      connection.pointsToConnect.every(
-        (terminal) =>
-          getCoupledEndpointPads({ input, connection, terminal }).length > 0,
-      ),
-    )
+    (nativePairPads || (!hasMatchedOrdinaryMembers && hasEndpointPads))
   const widths = members.map(
     (c) =>
       (input.buses ?? []).find((b) => b.connectionNames.includes(c.name))
@@ -190,8 +206,10 @@ export function* routeCoupledPairTopology({
   if (members.some((c) => c.pointsToConnect.some((p) => p.layer !== layer)))
     throw Error("Pair requires a common signal layer")
   const flexibleConnectionNames = [...(negotiation?.terminalLayers ?? [])]
-    .filter(([, layers]) =>
-      layers.some((availableLayer) => availableLayer !== layer),
+    .filter(
+      ([, layers]) =>
+        !hasMatchedOrdinaryMembers &&
+        layers.some((availableLayer) => availableLayer !== layer),
     )
     .map(([name]) => name)
     .sort()
@@ -244,7 +262,8 @@ export function* routeCoupledPairTopology({
           )
       : p[axis]
     let margin = 2 * width + gap + clearance
-    if (!nativePairPads && field.length) margin = width + gap / 2 + clearance
+    if (!nativePairPads && !hasMatchedOrdinaryMembers && field.length)
+      margin = width + gap / 2 + clearance
     const front = { ...p, [axis]: edge + s * margin }
     if (!field.length) return [front]
     const left =
@@ -275,8 +294,7 @@ export function* routeCoupledPairTopology({
             ...front,
             [crossAxis]: vertical ? (left + right) / 2 : (top + bottom) / 2,
           }
-    return [
-      ...(field.some((obstacle) => obstacle.layers.includes(layer)) ? [] : [p]),
+    const approaches = [
       openFront,
       front,
       { x: left, y: p.y },
@@ -284,6 +302,12 @@ export function* routeCoupledPairTopology({
       { x: p.x, y: bottom },
       { x: p.x, y: top },
     ]
+    if (
+      !hasMatchedOrdinaryMembers &&
+      !field.some((obstacle) => obstacle.layers.includes(layer))
+    )
+      approaches.unshift(p)
+    return approaches
   })
   const sharingBuses = (input.buses ?? []).filter((bus) =>
     input.connections.some(
