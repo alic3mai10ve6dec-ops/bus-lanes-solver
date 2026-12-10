@@ -118,7 +118,9 @@ export function* routeFreshSurfaceBuses(
               mergeTimingCheckpoint(native, candidate.state, timing),
               {
                 frozenConnectionNames: new Set(
-                  native.buses?.flatMap((bus) => bus.connectionNames),
+                  matchedTiming.native.connections.map(
+                    (connection) => connection.name,
+                  ),
                 ),
               },
             )
@@ -198,13 +200,21 @@ export function* routeFreshSurfaceSeeds(
   options: SolverOptions,
   seedOptions: SurfaceSeedOptions = {},
 ): Generator<void | SurfaceRoutingSeed, FlexibleSignalState | null> {
-  const busNames = new Set(native.buses?.flatMap((bus) => bus.connectionNames))
   const pairNames = new Set(
     native.differentialPairs?.flatMap((pair) => pair.connectionNames),
   )
-  const timingNames = new Set(busNames)
+  const timingNames = new Set(
+    native.buses
+      ?.filter(
+        (bus) =>
+          bus.minLength !== undefined ||
+          bus.maxLength !== undefined ||
+          bus.maxLengthSkew !== undefined,
+      )
+      .flatMap((bus) => bus.connectionNames),
+  )
   for (const pair of native.differentialPairs ?? [])
-    if (pair.connectionNames.some((name) => busNames.has(name)))
+    if (pair.connectionNames.some((name) => timingNames.has(name)))
       for (const name of pair.connectionNames) timingNames.add(name)
   const timing = scopeInput(native, timingNames)
   const timingPairs = new Set(
@@ -438,9 +448,15 @@ function scopeInput(
     connections: input.connections.filter((connection) =>
       names.has(connection.name),
     ),
-    buses: input.buses?.filter((bus) =>
-      bus.connectionNames.every((name) => names.has(name)),
-    ),
+    buses: input.buses
+      ?.map((bus) => ({
+        ...bus,
+        connectionNames: bus.connectionNames.filter((name) => names.has(name)),
+        lengthMatchingPaths: bus.lengthMatchingPaths?.filter((path) =>
+          names.has(path.connectionName),
+        ),
+      }))
+      .filter((bus) => bus.connectionNames.length),
     differentialPairs: input.differentialPairs?.filter((pair) =>
       pair.connectionNames.every((name) => names.has(name)),
     ),
@@ -770,24 +786,30 @@ function* insertFreshPair(
   const phase = (
     layer: string,
     releaseOrdinary: boolean,
-    firstSoft = false,
+    firstCandidateOnly = false,
   ) => ({
     layer,
     releaseOrdinary,
-    firstSoft,
+    firstCandidateOnly,
   })
   // Give a native surface repair an early, finite opportunity. Trying every
   // native repair before a clear alternate plane can consume the whole request.
   const phases = [
-    ...nativeLayers.map((layer) => phase(layer, false)),
+    ...nativeLayers.map((layer) => phase(layer, false, true)),
     ...nativeLayers.map((layer) => phase(layer, true, true)),
     ...alternateLayers.map((layer) => phase(layer, false)),
     ...nativeLayers.map((layer) => phase(layer, true)),
     ...alternateLayers.map((layer) => phase(layer, true)),
   ]
   const triedSoft = new Set<string>()
-  for (const { layer, releaseOrdinary, firstSoft } of phases) {
-    let attemptedFirstSoft = false
+  for (const { layer, releaseOrdinary, firstCandidateOnly } of phases) {
+    if (
+      releaseOrdinary &&
+      [...carriers, ...previous.escapes].every((trace) =>
+        oldPairNames.has(trace.connection_name!),
+      )
+    )
+      continue
 
     const nativeLayer = members.every((member) =>
       member.pointsToConnect.every((point) => point.layer === layer),
@@ -856,6 +878,7 @@ function* insertFreshPair(
         while (!planned.done) {
           if (
             planned.value &&
+            !isProvisionalPairPlan(planned.value) &&
             pairCouplingReports(local, planned.value).every(
               (report) => report.matched,
             )
@@ -869,10 +892,7 @@ function* insertFreshPair(
               planned = plans.next()
               continue
             }
-            if (releaseOrdinary) {
-              triedSoft.add(key)
-              attemptedFirstSoft = true
-            }
+            if (releaseOrdinary) triedSoft.add(key)
             const joined = [...carriers, ...planned.value]
             const native = scopeInput(
               full,
@@ -932,12 +952,12 @@ function* insertFreshPair(
             )
             if (!blockers.size) return state
             const repair = repairOrdinaryPocket(state, blockers)
-            const repaired = firstSoft
+            const repaired = firstCandidateOnly
               ? yield* runBoundedRouting(repair, 150000)
               : yield* repair
             if (repaired) return repaired
           }
-          if (firstSoft && attemptedFirstSoft) break
+          if (firstCandidateOnly && planned.value) break
           yield
           planned = plans.next()
         }

@@ -72,7 +72,14 @@ function* prepare(
       fullNative.differentialPairs?.flatMap((pair) => pair.connectionNames),
     ),
     timing = new Set([
-      ...(fullNative.buses?.flatMap((bus) => bus.connectionNames) ?? []),
+      ...(fullNative.buses
+        ?.filter(
+          (bus) =>
+            bus.minLength !== undefined ||
+            bus.maxLength !== undefined ||
+            bus.maxLengthSkew !== undefined,
+        )
+        .flatMap((bus) => bus.connectionNames) ?? []),
       ...paired,
     ]),
     supplied = fullNative.traces ?? [],
@@ -99,6 +106,15 @@ function* prepare(
       timing.has(connection.name),
     ),
     traces: supplied,
+    buses: fullNative.buses
+      ?.map((bus) => ({
+        ...bus,
+        connectionNames: bus.connectionNames.filter((name) => timing.has(name)),
+        lengthMatchingPaths: bus.lengthMatchingPaths?.filter((path) =>
+          timing.has(path.connectionName),
+        ),
+      }))
+      .filter((bus) => bus.connectionNames.length),
   }
   if (native.connections.length !== timing.size) return null
   if (

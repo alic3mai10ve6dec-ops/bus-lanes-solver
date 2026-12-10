@@ -1,3 +1,4 @@
+import { getCoupledEndpointPads } from "./get-coupled-endpoint-pads"
 import { packageApproachRegions, pointInBox } from "./package-approach-regions"
 import { chamferOrdinaryCorners } from "./chamfer-ordinary-corners"
 import { routeAnglesAreConventional } from "./route-angle-validation"
@@ -18,7 +19,14 @@ import { VectorScene, routeCopper, type Copper } from "./vector-scene"
 import { VectorVisibilitySearch, connectors } from "./vector-visibility"
 import { GridVisibilitySearch } from "./grid-visibility"
 import { isUnroutedComponentPad } from "./is-unrouted-component-pad"
-import type { SimpleRouteJson, Point, Trace, Connection } from "./types"
+import type {
+  SimpleRouteJson,
+  Point,
+  Trace,
+  Connection,
+  ConnectionName,
+  Terminal,
+} from "./types"
 
 /** Compare computed pair geometry independently of trace IDs and member order.
  * Keep exact coordinates and coupling annotations; no nearby route is merged. */
@@ -107,6 +115,7 @@ interface PairTopologyOptions {
     allowProvisionalPairTuning?: boolean
     /** Complete paired geometries already tried by this bounded caller. */
     excludedPairRoutes?: ReadonlySet<string>
+    terminalLayers?: ReadonlyMap<ConnectionName, Terminal["layer"][]>
   }
   variant?: number
 }
@@ -137,8 +146,14 @@ export function* routeCoupledPairTopology({
   if (members.some((c) => !c || c.pointsToConnect.length !== 2))
     throw Error("Pair requires two two-terminal connections")
   const nativePairPads = pairHasUnroutedNativePads(input, pair)
-  const requireNativePackageCoupling =
-    nativePairPads && !negotiation?.allowProvisionalPairTuning
+  const requirePackageCoupling =
+    !negotiation?.allowProvisionalPairTuning &&
+    members.every((connection) =>
+      connection.pointsToConnect.every(
+        (terminal) =>
+          getCoupledEndpointPads({ input, connection, terminal }).length > 0,
+      ),
+    )
   const widths = members.map(
     (c) =>
       (input.buses ?? []).find((b) => b.connectionNames.includes(c.name))
@@ -174,6 +189,12 @@ export function* routeCoupledPairTopology({
   const layer = members[0].pointsToConnect[0].layer
   if (members.some((c) => c.pointsToConnect.some((p) => p.layer !== layer)))
     throw Error("Pair requires a common signal layer")
+  const flexibleConnectionNames = [...(negotiation?.terminalLayers ?? [])]
+    .filter(([, layers]) =>
+      layers.some((availableLayer) => availableLayer !== layer),
+    )
+    .map(([name]) => name)
+    .sort()
   const clearance =
     input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
   if (gap < clearance - 1e-8) throw Error("Pair gap is below trace clearance")
@@ -197,13 +218,13 @@ export function* routeCoupledPairTopology({
     pair.connectionNames.some((n) => b.connectionNames.includes(n)),
   )
   const handoffChoices = centers.map((p, i) => {
-    const pads = originalPads
-      .flat()
-      .filter(
-        (o) =>
-          Math.abs(o.center[axis] - p[axis]) <
-          Math.abs(centers[1][axis] - centers[0][axis]) / 2,
-      )
+    const pads = members.flatMap((connection) =>
+      getCoupledEndpointPads({
+        input,
+        connection,
+        terminal: connection.pointsToConnect[i],
+      }),
+    )
     const ids = new Set(pads.map((o) => o.componentId))
     const field = input.obstacles.filter(
       (o) => o.componentId && ids.has(o.componentId),
@@ -222,7 +243,8 @@ export function* routeCoupledPairTopology({
             ),
           )
       : p[axis]
-    const margin = 2 * width + gap + clearance
+    let margin = 2 * width + gap + clearance
+    if (!nativePairPads && field.length) margin = width + gap / 2 + clearance
     const front = { ...p, [axis]: edge + s * margin }
     if (!field.length) return [front]
     const left =
@@ -254,6 +276,7 @@ export function* routeCoupledPairTopology({
             [crossAxis]: vertical ? (left + right) / 2 : (top + bottom) / 2,
           }
     return [
+      ...(field.some((obstacle) => obstacle.layers.includes(layer)) ? [] : [p]),
       openFront,
       front,
       { x: left, y: p.y },
@@ -355,7 +378,7 @@ export function* routeCoupledPairTopology({
     // Fresh native pairs must stay coupled between packages, so rank the whole
     // connection length. Existing fanouts retain their local-escape preference.
     const cost = (point: Point) =>
-      (requireNativePackageCoupling ? 1 : 2) * distance(point, centers[end]) +
+      (requirePackageCoupling ? 1 : 2) * distance(point, centers[end]) +
       distance(point, centers[1 - end])
     handoffChoices[end].sort((a, b) => cost(a) - cost(b))
   }
@@ -426,7 +449,7 @@ export function* routeCoupledPairTopology({
   // Keep stable shortening first, then explicitly try its alternate for native
   // pairs; all candidates use the same continuous copper and tuning checks.
   const corridorChoices = [0, -1, 1, -2, 2].flatMap((shift) =>
-    (requireNativePackageCoupling ? [0, 1] : [0]).map((centerAlternative) => ({
+    (requirePackageCoupling ? [0, 1] : [0]).map((centerAlternative) => ({
       shift,
       centerAlternative,
     })),
@@ -441,6 +464,7 @@ export function* routeCoupledPairTopology({
         const key = JSON.stringify([
           negotiation?.preferPackageOnlyTuning ?? "legacy",
           Boolean(negotiation?.allowProvisionalPairTuning),
+          flexibleConnectionNames,
           pair,
           layer,
           width,
@@ -767,7 +791,7 @@ export function* routeCoupledPairTopology({
                 )
               )
                 continue
-              const shapeKey = requireNativePackageCoupling
+              const shapeKey = requirePackageCoupling
                 ? pairRouteKey(shaped)
                 : undefined
               if (shapeKey && finishedNativeShapes.has(shapeKey)) {
@@ -777,7 +801,7 @@ export function* routeCoupledPairTopology({
               }
               let tuningKey: string | undefined
               try {
-                if (requireNativePackageCoupling) {
+                if (requirePackageCoupling) {
                   // Repair the raw pair before ordinary lanes consume its
                   // package approach space. Native pad routing has no supplied
                   // fanout region that can excuse a separated external trunk.
@@ -882,7 +906,7 @@ export function* routeCoupledPairTopology({
                   )
                 }
                 if (
-                  requireNativePackageCoupling &&
+                  requirePackageCoupling &&
                   exteriorPairSpacingReports(pairInput, tuned).some(
                     (report) => !report.matched,
                   )
@@ -962,7 +986,8 @@ export function* routeCoupledPairTopology({
             const pending = (negotiation ? enclosed : input.connections).filter(
               (c) =>
                 !pair.connectionNames.includes(c.name) &&
-                c.pointsToConnect[0].layer === layer,
+                c.pointsToConnect[0].layer === layer &&
+                !flexibleConnectionNames.includes(c.name),
             )
             const corridorKey = pending.length
               ? JSON.stringify(traces.map((trace) => trace.route))

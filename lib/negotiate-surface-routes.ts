@@ -128,7 +128,16 @@ export function* negotiateSurfaceRoutes(
         )
         .flatMap((pair) => pair.connectionNames) ?? [],
     ),
-    timed = new Set(native.buses?.flatMap((bus) => bus.connectionNames) ?? []),
+    timed = new Set(
+      native.buses
+        ?.filter(
+          (bus) =>
+            bus.minLength !== undefined ||
+            bus.maxLength !== undefined ||
+            bus.maxLengthSkew !== undefined,
+        )
+        .flatMap((bus) => bus.connectionNames) ?? [],
+    ),
     frozen = new Set([...paired, ...(options.frozenConnectionNames ?? [])]),
     original = [...previous.retained, ...previous.traces],
     frozenTraces = original.filter((trace) =>
@@ -297,9 +306,7 @@ export function* negotiateSurfaceRoutes(
       options.maxSupportChecks ?? 500000,
     )
   const preferredVias = (index: number): 2 | 4 =>
-    frozen.size > paired.size &&
-    !timed.has(targets[index].name) &&
-    (options.maxUntimedVias ?? 4) >= 4
+    !timed.has(targets[index].name) && (options.maxUntimedVias ?? 4) >= 4
       ? 4
       : 2
   const compose = (selected: Candidate[]): FlexibleSignalState => {
@@ -457,6 +464,12 @@ export function* negotiateSurfaceRoutes(
       new Set(active.flat()).size <= (options.maxClosureSize ?? 3)
     ) {
       triedViaPocket = true
+      const component = conflictComponents(active)[0]
+      if (
+        component.length <= (options.maxClosureSize ?? 3) &&
+        (yield* repairClosure(component))
+      )
+        continue
       const state = compose(current as Candidate[])
       const names = new Set(
         active.flatMap(([first, second]) => [

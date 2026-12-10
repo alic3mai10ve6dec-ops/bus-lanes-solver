@@ -22,7 +22,14 @@ export function* insertSurfaceSignal(
       (candidate) => candidate.name === name,
     ),
     constrained = new Set([
-      ...(native.buses?.flatMap((bus) => bus.connectionNames) ?? []),
+      ...(native.buses
+        ?.filter(
+          (bus) =>
+            bus.minLength !== undefined ||
+            bus.maxLength !== undefined ||
+            bus.maxLengthSkew !== undefined,
+        )
+        .flatMap((bus) => bus.connectionNames) ?? []),
       ...(native.differentialPairs?.flatMap((pair) => pair.connectionNames) ??
         []),
     ])
