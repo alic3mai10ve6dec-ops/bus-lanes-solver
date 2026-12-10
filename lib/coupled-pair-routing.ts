@@ -13,7 +13,6 @@ import {
   fixedRouteLength,
   maximumCarrierLength,
   minimumLengthTargets,
-  hasBusLengthConstraints,
 } from "./route-lengths"
 import { coupledPairCache } from "./coupled-pair-cache"
 import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
@@ -150,26 +149,20 @@ export function* routeCoupledPairTopology({
   if (members.some((c) => !c || c.pointsToConnect.length !== 2))
     throw Error("Pair requires two two-terminal connections")
   const nativePairPads = pairHasUnroutedNativePads(input, pair)
-  const pairedNames = new Set(
-    input.differentialPairs?.flatMap((pair) => pair.connectionNames),
-  )
-  const hasMatchedOrdinaryMembers = input.buses?.some(
-    (bus) =>
-      hasBusLengthConstraints(bus) &&
-      bus.connectionNames.some((name) => pair.connectionNames.includes(name)) &&
-      bus.connectionNames.some((name) => !pairedNames.has(name)),
-  )
-  // A matched data group owns its paired tuning. Standalone paired handoffs
-  // must instead finish their package coupling before ordinary lanes are added.
-  const hasEndpointPads = members.every((connection) =>
-    connection.pointsToConnect.every(
-      (terminal) =>
-        getCoupledEndpointPads({ input, connection, terminal }).length > 0,
-    ),
-  )
+  // Only the fresh-approach planner owns these handoffs. Supplied fanouts
+  // retain the existing paired-matching contract.
+  const freshPackageHandoffs = negotiation?.preferPackageOnlyTuning === true
+  const hasEndpointPads =
+    freshPackageHandoffs &&
+    members.every((connection) =>
+      connection.pointsToConnect.every(
+        (terminal) =>
+          getCoupledEndpointPads({ input, connection, terminal }).length > 0,
+      ),
+    )
   const requirePackageCoupling =
     !negotiation?.allowProvisionalPairTuning &&
-    (nativePairPads || (!hasMatchedOrdinaryMembers && hasEndpointPads))
+    (nativePairPads || hasEndpointPads)
   const widths = members.map(
     (c) =>
       (input.buses ?? []).find((b) => b.connectionNames.includes(c.name))
@@ -208,7 +201,7 @@ export function* routeCoupledPairTopology({
   const flexibleConnectionNames = [...(negotiation?.terminalLayers ?? [])]
     .filter(
       ([, layers]) =>
-        !hasMatchedOrdinaryMembers &&
+        freshPackageHandoffs &&
         layers.some((availableLayer) => availableLayer !== layer),
     )
     .map(([name]) => name)
@@ -262,7 +255,7 @@ export function* routeCoupledPairTopology({
           )
       : p[axis]
     let margin = 2 * width + gap + clearance
-    if (!nativePairPads && !hasMatchedOrdinaryMembers && field.length)
+    if (!nativePairPads && freshPackageHandoffs && field.length)
       margin = width + gap / 2 + clearance
     const front = { ...p, [axis]: edge + s * margin }
     if (!field.length) return [front]
@@ -303,7 +296,7 @@ export function* routeCoupledPairTopology({
       { x: p.x, y: top },
     ]
     if (
-      !hasMatchedOrdinaryMembers &&
+      freshPackageHandoffs &&
       !field.some((obstacle) => obstacle.layers.includes(layer))
     )
       approaches.unshift(p)

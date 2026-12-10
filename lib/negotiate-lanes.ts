@@ -291,7 +291,6 @@ export function* negotiateLanes({
           copper: [],
           penalty: 0,
           variant: visit - 1,
-          terminalLayers,
         })
         let step = generator.next()
         try {
