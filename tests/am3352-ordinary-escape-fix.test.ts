@@ -112,22 +112,11 @@ test("surface ordinary routing recovers the legal expanded D13 escape", () => {
   expect(state).toEqual(before)
 }, 120000)
 
-test("surface feedback repairs CK while preserving both strobes and CSn0 access", () => {
+test("surface feedback connects CSn0 while preserving the clock and strobes", () => {
   const state = loadAm3352OrdinaryEscapes(),
     before = structuredClone(state)
   const result = solve(state, ["source_trace_5"])
-  const clock = new Set(["source_trace_32", "source_trace_33"])
-  expect(result.retained).toHaveLength(6)
-  expect(
-    result.retained.filter((trace) => !clock.has(trace.connection_name!)),
-  ).toEqual(
-    state.retained.filter((trace) => !clock.has(trace.connection_name!)),
-  )
-  expect(
-    result.retained.filter((trace) => clock.has(trace.connection_name!)),
-  ).not.toEqual(
-    state.retained.filter((trace) => clock.has(trace.connection_name!)),
-  )
+  expect(result.retained).toEqual(state.retained)
   expect(result.traces.map((trace) => trace.connection_name)).toEqual([
     "source_trace_5",
   ])
