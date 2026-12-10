@@ -73,13 +73,11 @@ export function routeAlternateSignalDogbones(
     rotated as Parameters<typeof routeLocalSignalDogbones>[0],
     {
       ...options,
-      // A coupled corridor can need farther native sites than an ordinary lane.
+      // An uncoupled-length bound can need farther native midpoint sites.
       allowNonAdjacentBoundarySites:
         options.allowNonAdjacentBoundarySites ??
         (input.differentialPairs?.some(
-          (pair) =>
-            pair.traceGap !== undefined ||
-            pair.maxUncoupledLength !== undefined,
+          (pair) => pair.maxUncoupledLength !== undefined,
         ) ||
           undefined),
     },

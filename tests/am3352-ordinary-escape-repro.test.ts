@@ -45,14 +45,22 @@ test("repro: native surface policy misses a legal expanded DDR_D13 site", () => 
   expect(state).toEqual(before)
 }, 60_000)
 
-test("selected clock pair leaves DDR_CSn0 reachable at expanded sites", () => {
+test("repro: selected clock pair strands DDR_CSn0 even with expanded sites", () => {
   const state = loadAm3352OrdinaryEscapes(),
     before = structuredClone(state)
-  const result = run(state, "source_trace_5", true)
-  expect(result).not.toBeNull()
-  expect(result!.retained).toEqual(state.retained)
-  expect(result!.traces.map((trace) => trace.connection_name)).toEqual([
-    "source_trace_5",
-  ])
+  expect(run(state, "source_trace_5", true)).toBeNull()
+  for (const pair of state.native.differentialPairs!) {
+    const control = structuredClone(state),
+      names = new Set(pair.connectionNames)
+    control.retained = control.retained.filter(
+      (trace) => !names.has(trace.connection_name!),
+    )
+    control.escapes = control.escapes.filter(
+      (trace) => !names.has(trace.connection_name!),
+    )
+    const result = run(control, "source_trace_5", true)
+    if (names.has("source_trace_32")) expect(result).not.toBeNull()
+    else expect(result).toBeNull()
+  }
   expect(state).toEqual(before)
 }, 60_000)

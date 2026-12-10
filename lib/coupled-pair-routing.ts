@@ -149,11 +149,13 @@ export function* routeCoupledPairTopology({
   if (members.some((c) => !c || c.pointsToConnect.length !== 2))
     throw Error("Pair requires two two-terminal connections")
   const nativePairPads = pairHasUnroutedNativePads(input, pair)
-  // Only the fresh-approach planner owns these handoffs. Supplied fanouts
-  // retain the existing paired-matching contract.
-  const freshPackageHandoffs = negotiation?.preferPackageOnlyTuning === true
+  // Bound fresh package approaches before ordinary lanes consume their
+  // tuning space. Supplied handoffs keep their existing matching contract.
+  const boundedPackageHandoffs =
+    negotiation?.preferPackageOnlyTuning === true &&
+    pair.maxUncoupledLength !== undefined
   const hasEndpointPads =
-    freshPackageHandoffs &&
+    boundedPackageHandoffs &&
     members.every((connection) =>
       connection.pointsToConnect.every(
         (terminal) =>
@@ -201,7 +203,7 @@ export function* routeCoupledPairTopology({
   const flexibleConnectionNames = [...(negotiation?.terminalLayers ?? [])]
     .filter(
       ([, layers]) =>
-        freshPackageHandoffs &&
+        boundedPackageHandoffs &&
         layers.some((availableLayer) => availableLayer !== layer),
     )
     .map(([name]) => name)
@@ -255,7 +257,7 @@ export function* routeCoupledPairTopology({
           )
       : p[axis]
     let margin = 2 * width + gap + clearance
-    if (!nativePairPads && freshPackageHandoffs && field.length)
+    if (!nativePairPads && boundedPackageHandoffs && field.length)
       margin = width + gap / 2 + clearance
     const front = { ...p, [axis]: edge + s * margin }
     if (!field.length) return [front]
@@ -296,7 +298,7 @@ export function* routeCoupledPairTopology({
       { x: p.x, y: top },
     ]
     if (
-      freshPackageHandoffs &&
+      boundedPackageHandoffs &&
       !field.some((obstacle) => obstacle.layers.includes(layer))
     )
       approaches.unshift(p)
