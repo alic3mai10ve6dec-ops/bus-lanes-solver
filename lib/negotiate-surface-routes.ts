@@ -1,3 +1,4 @@
+import { hasBusLengthConstraints } from "./route-lengths"
 import { findViaAwareSignalPocket } from "./find-signal-site-pocket"
 import { negotiateSignalSites } from "./negotiate-signal-sites"
 import { effectiveCarrierLayers } from "./effective-carrier-layers"
@@ -130,12 +131,7 @@ export function* negotiateSurfaceRoutes(
     ),
     timed = new Set(
       native.buses
-        ?.filter(
-          (bus) =>
-            bus.minLength !== undefined ||
-            bus.maxLength !== undefined ||
-            bus.maxLengthSkew !== undefined,
-        )
+        ?.filter(hasBusLengthConstraints)
         .flatMap((bus) => bus.connectionNames) ?? [],
     ),
     frozen = new Set([...paired, ...(options.frozenConnectionNames ?? [])]),

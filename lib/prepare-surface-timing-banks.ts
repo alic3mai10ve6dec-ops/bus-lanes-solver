@@ -1,3 +1,4 @@
+import { hasBusLengthConstraints } from "./route-lengths"
 import { getCopperLayerNames } from "@tscircuit/fanout-solver"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { generatedEscapeHolesConflict } from "./expanded-signal-sites"
@@ -73,12 +74,7 @@ function* prepare(
     ),
     timing = new Set([
       ...(fullNative.buses
-        ?.filter(
-          (bus) =>
-            bus.minLength !== undefined ||
-            bus.maxLength !== undefined ||
-            bus.maxLengthSkew !== undefined,
-        )
+        ?.filter(hasBusLengthConstraints)
         .flatMap((bus) => bus.connectionNames) ?? []),
       ...paired,
     ]),

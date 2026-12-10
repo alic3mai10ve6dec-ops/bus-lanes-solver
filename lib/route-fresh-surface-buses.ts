@@ -1,3 +1,4 @@
+import { hasBusLengthConstraints } from "./route-lengths"
 import { planNativePairSeed } from "./plan-native-pair-seed"
 import { routeSurfaceOrdinarySignals } from "./route-surface-ordinary-signals"
 import { finishSurfaceTiming } from "./finish-surface-timing"
@@ -205,12 +206,7 @@ export function* routeFreshSurfaceSeeds(
   )
   const timingNames = new Set(
     native.buses
-      ?.filter(
-        (bus) =>
-          bus.minLength !== undefined ||
-          bus.maxLength !== undefined ||
-          bus.maxLengthSkew !== undefined,
-      )
+      ?.filter(hasBusLengthConstraints)
       .flatMap((bus) => bus.connectionNames),
   )
   for (const pair of native.differentialPairs ?? [])
