@@ -1,3 +1,4 @@
+import { hasConstrainedOrdinaryBusMembers } from "./route-lengths"
 import { backwardFacingPackageTerminals } from "./backward-facing-package-terminals"
 import { routeLocalSignalDogbones } from "@tscircuit/fanout-solver"
 import type { SimpleRouteJson, Point } from "./types"
@@ -69,19 +70,20 @@ export function routeAlternateSignalDogbones(
       route: t.route.map((p) => rotate(p, turns)),
     })),
   }
+  // Keep the existing joint site policy for matched ordinary groups.
+  const allowWiderSitesForCoupling =
+    !hasConstrainedOrdinaryBusMembers({ input }) &&
+    input.differentialPairs?.some(
+      (pair) =>
+        pair.traceGap !== undefined || pair.maxUncoupledLength !== undefined,
+    )
   const result = routeLocalSignalDogbones(
     rotated as Parameters<typeof routeLocalSignalDogbones>[0],
     {
       ...options,
-      // A coupled corridor can need farther native sites than an ordinary lane.
       allowNonAdjacentBoundarySites:
         options.allowNonAdjacentBoundarySites ??
-        (input.differentialPairs?.some(
-          (pair) =>
-            pair.traceGap !== undefined ||
-            pair.maxUncoupledLength !== undefined,
-        ) ||
-          undefined),
+        (allowWiderSitesForCoupling || undefined),
     },
   )
   return {

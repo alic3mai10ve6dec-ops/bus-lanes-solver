@@ -20,6 +20,29 @@ export function hasBusLengthConstraints(bus: Bus): boolean {
   )
 }
 
+/** Matched ordinary members keep their existing joint site and tuning policy. */
+export function hasConstrainedOrdinaryBusMembers({
+  input,
+  sharingConnectionNames,
+}: {
+  input: SimpleRouteJson
+  sharingConnectionNames?: readonly ConnectionName[]
+}): boolean {
+  const pairedNames = new Set(
+    input.differentialPairs?.flatMap((pair) => pair.connectionNames),
+  )
+  for (const bus of input.buses ?? []) {
+    if (!hasBusLengthConstraints(bus)) continue
+    if (
+      sharingConnectionNames &&
+      !bus.connectionNames.some((name) => sharingConnectionNames.includes(name))
+    )
+      continue
+    if (bus.connectionNames.some((name) => !pairedNames.has(name))) return true
+  }
+  return false
+}
+
 export function hasLengthConstraints(input: SimpleRouteJson): boolean {
   return Boolean(
     input.differentialPairs?.length ||

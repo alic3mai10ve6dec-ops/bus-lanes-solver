@@ -13,7 +13,7 @@ import {
   fixedRouteLength,
   maximumCarrierLength,
   minimumLengthTargets,
-  hasBusLengthConstraints,
+  hasConstrainedOrdinaryBusMembers,
 } from "./route-lengths"
 import { coupledPairCache } from "./coupled-pair-cache"
 import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
@@ -150,19 +150,14 @@ export function* routeCoupledPairTopology({
   if (members.some((c) => !c || c.pointsToConnect.length !== 2))
     throw Error("Pair requires two two-terminal connections")
   const nativePairPads = pairHasUnroutedNativePads(input, pair)
-  const pairedNames = new Set(
-    input.differentialPairs?.flatMap((pair) => pair.connectionNames),
-  )
-  const hasMatchedOrdinaryMembers = input.buses?.some(
-    (bus) =>
-      hasBusLengthConstraints(bus) &&
-      bus.connectionNames.some((name) => pair.connectionNames.includes(name)) &&
-      bus.connectionNames.some((name) => !pairedNames.has(name)),
-  )
   // Matched data groups own their paired tuning. Only independent fresh
   // handoffs finish here; supplied fanouts retain their existing contract.
   const freshPackageHandoffs =
-    negotiation?.preferPackageOnlyTuning === true && !hasMatchedOrdinaryMembers
+    negotiation?.preferPackageOnlyTuning === true &&
+    !hasConstrainedOrdinaryBusMembers({
+      input,
+      sharingConnectionNames: pair.connectionNames,
+    })
   const hasEndpointPads =
     freshPackageHandoffs &&
     members.every((connection) =>
