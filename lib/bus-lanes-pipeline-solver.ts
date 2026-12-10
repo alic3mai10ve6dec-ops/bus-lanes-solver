@@ -1,3 +1,4 @@
+import { getComponentPad } from "./get-component-pad"
 import {
   surfaceBridgeEligible,
   surfaceCarrierLayers,
@@ -735,7 +736,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
     connection: Connection,
     point: Terminal,
   ): boolean {
-    if (isUnroutedComponentPad(this.routingInput, connection, point))
+    if (getComponentPad({ input: this.routingInput, connection, point }))
       return true
     if (!point.layers?.length || !point.layers.includes(point.layer))
       return false
@@ -1175,14 +1176,7 @@ export class BusLanesPipelineSolver extends BaseSolver {
         this.routingInput.connections.find((c) => c.name === t.connection_name)
           ?.source_trace_id ?? t.connection_name,
     })) as Trace[]
-    const usedNativeFallback = result.connections.some((connection) =>
-      connection.pointsToConnect.some(
-        (point) =>
-          "layer" in point && point.layer !== targets.get(connection.name),
-      ),
-    )
     this.canNegotiateGeneratedSites = !!(
-      usedNativeFallback &&
       this.routingInput.traces?.length &&
       this.options.denseSearch &&
       this.options.smoothTuning &&
