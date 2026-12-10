@@ -1,4 +1,3 @@
-import { hasBusLengthConstraints } from "./route-lengths"
 import { getCopperLayerNames } from "@tscircuit/fanout-solver"
 import { CopperConflictIndex } from "./copper-conflict-index"
 import { generatedEscapeHolesConflict } from "./expanded-signal-sites"
@@ -10,6 +9,7 @@ import { tuningPathIsSelfClear } from "./length-tuning"
 import { routeAnglesAreConventional } from "./route-angle-validation"
 import {
   busLengthReports,
+  hasBusLengthConstraints,
   fixedRouteLength,
   pairLengthReports,
 } from "./route-lengths"

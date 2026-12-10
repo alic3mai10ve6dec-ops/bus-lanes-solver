@@ -129,9 +129,11 @@ export function* negotiateSurfaceRoutes(
         )
         .flatMap((pair) => pair.connectionNames) ?? [],
     ),
-    timed = new Set(
+    // Preserve grouped two-via carriers unless reserved paired corridors
+    // require ordinary members to detour. Actual length bounds always stay hard.
+    twoViaNames = new Set(
       native.buses
-        ?.filter(hasBusLengthConstraints)
+        ?.filter((bus) => paired.size === 0 || hasBusLengthConstraints(bus))
         .flatMap((bus) => bus.connectionNames) ?? [],
     ),
     frozen = new Set([...paired, ...(options.frozenConnectionNames ?? [])]),
@@ -302,7 +304,9 @@ export function* negotiateSurfaceRoutes(
       options.maxSupportChecks ?? 500000,
     )
   const preferredVias = (index: number): 2 | 4 =>
-    !timed.has(targets[index].name) && (options.maxUntimedVias ?? 4) >= 4
+    frozen.size > 0 &&
+    !twoViaNames.has(targets[index].name) &&
+    (options.maxUntimedVias ?? 4) >= 4
       ? 4
       : 2
   const compose = (selected: Candidate[]): FlexibleSignalState => {
@@ -418,7 +422,7 @@ export function* negotiateSurfaceRoutes(
       }))
     if (
       !current[index] &&
-      !timed.has(targets[index].name) &&
+      !twoViaNames.has(targets[index].name) &&
       (options.maxUntimedVias ?? 4) >= 4
     )
       current[index] = yield* search(index, hard, [], {
@@ -462,6 +466,7 @@ export function* negotiateSurfaceRoutes(
       triedViaPocket = true
       const component = conflictComponents(active)[0]
       if (
+        paired.size > 0 &&
         component.length <= (options.maxClosureSize ?? 3) &&
         (yield* repairClosure(component))
       )
@@ -646,7 +651,7 @@ export function* negotiateSurfaceRoutes(
         traces: [...hard.traces!, ...stable.map((value) => value.joined)],
       }
     const viaLimits: Array<2 | 4> =
-      component.some((index) => !timed.has(targets[index].name)) &&
+      component.some((index) => !twoViaNames.has(targets[index].name)) &&
       (options.maxUntimedVias ?? 4) >= 4
         ? [4, 2]
         : [2]
@@ -671,7 +676,7 @@ export function* negotiateSurfaceRoutes(
                   {
                     gridStep,
                     maxGridCells: 4000000,
-                    maxVias: timed.has(targets[index].name) ? 2 : maxVias,
+                    maxVias: twoViaNames.has(targets[index].name) ? 2 : maxVias,
                     softPenalty: at ? 0 : softPenalty,
                     viaPenalty: 2,
                     maxExpansions: options.maxClosureExpansions ?? 2000000,
